@@ -154,15 +154,27 @@ idf.py -p COMx flash
 
 这些工具不属于固件构建所必需的部分，`prepare.ps1` 不会自动编译它们。构建和使用方法见 [构建文档](docs/BUILD.md) 的可选 PC 工具部分。
 
+## 上游来源与致谢
+
+本仓库的移植层、补丁和构建流程建立在以下项目之上：
+
+- [pret/pokeemerald](https://github.com/pret/pokeemerald)：宝可梦绿宝石反编译工程；
+- [gradenGnostic/pokeemerald-multiplatform](https://github.com/gradenGnostic/pokeemerald-multiplatform)：PC/多平台移植；
+- [francisagust198/pokeemerald-zh](https://github.com/francisagust198/pokeemerald-zh)：中文 PC 移植，本仓库的源码补丁基于其提交 `f1b0b1cb19d0293751a4765f6ab20f2ac7ee98af` 生成。
+
+感谢这些项目的作者和贡献者。上游源码及游戏原始图形、音乐、文本等内容的版权和许可仍归各自权利人所有，本仓库不重新授权这些内容。
+
 ## AI 辅助说明
 
 本仓库的新增移植层、部分补丁、工具脚本和文档在开发过程中使用了 AI 编程助手辅助生成和整理。维护者对这些内容进行审核后纳入仓库；最终发布内容由维护者负责。
 
 本说明不改变上游项目的版权、许可证或非商业限制，也不构成对游戏内容、ROM 或第三方素材的授权。
 
-## 许可与声明
+## 许可与免责声明
 
-- 上游游戏源码、PC 移植和中文化成果遵循上游项目各自的许可与非商业声明；本仓库不授予游戏内容、音乐、角色、地名或 ROM 的任何权利。
-- 本项目与 Nintendo、Creatures、GAME FREAK、The Pokémon Company、pret 均无关联。
-- 仅供个人学习、研究和技术交流，禁止商业使用。
-- 请不要向本仓库提交 ROM、游戏素材、生成后的资源包、固件、存档或个人数据。完整来源与许可说明见 [NOTICE.md](NOTICE.md)。
+- 本仓库新增的 ESP32-S3 平台层、补丁整理、工具脚本和文档目前没有附加独立的 LICENSE 文件；上游 `pokeemerald-zh` 的移植修改部分适用其自身的许可，该许可不覆盖上游反编译代码、游戏 IP 或第三方组件。
+- 本仓库不授予游戏内容、音乐、角色、地名、美术素材或 ROM 的任何权利；上游源码、PC 移植、中文层、字体、界面资源和第三方组件分别遵循各自的权利与许可。
+- 本项目是个人学习、研究与技术交流性质的非官方同人项目，禁止任何形式的商业使用；与 Nintendo、Creatures、GAME FREAK、The Pokémon Company、pret 等上游项目均无隶属、合作或授权关系。
+- 本仓库不包含 ROM、官方游戏本体、游戏原始素材、预编译固件或存档；使用者需要自行取得上游源码并遵守其适用许可。请不要向本仓库提交 ROM、游戏素材、生成后的资源包、固件、存档或个人数据。
+- 本仓库按现状提供，不提供任何明示或暗示的担保；使用本仓库、构建固件或运行游戏所产生的风险由使用者自行承担。
+- 完整来源、上游许可范围和第三方内容说明见 [NOTICE.md](NOTICE.md)。
