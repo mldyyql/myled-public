@@ -1,0 +1,4483 @@
+diff --git a/include/cable_club.h b/include/cable_club.h
+index 5a68df621c434cc25383fd55dd0cc5c4a74a849b..a1f1e3107a6e13c45648480d13fe439f72800df6 100755
+--- a/include/cable_club.h
++++ b/include/cable_club.h
+@@ -12,4 +12,10 @@ void Task_ReconnectWithLinkPlayers(u8 taskId);
+ void Task_WaitForLinkPlayerConnection(u8 taskId);
+ bool32 GetLinkTrainerCardColor(u8 linkPlayerIndex);
+ 
++/* PC battle-bot helpers. */
++void CableClub_BotStartBattleLinkup(void);
++bool32 CableClub_BotLinkupSucceeded(void);
++bool32 CableClub_BotLinkupFailed(void);
++void CableClub_BotStartWiredBattle(void);
++
+ #endif //GUARD_CABLE_CLUB_H
+diff --git a/include/cgb_audio.h b/include/cgb_audio.h
+index ad5140bb3285390efd32db82cef5984a4cc38303..db55ef45cfb86f60648ee10b1ba0f72579dfe6cd 100644
+--- a/include/cgb_audio.h
++++ b/include/cgb_audio.h
+@@ -1,7 +1,7 @@
+ #ifndef CGB_AUDIO_H
+ #define CGB_AUDIO_H
+ 
+-#define MIXED_AUDIO_BUFFER_SIZE 4907
++#include "sound_mixer.h"
+ 
+ struct AudioCGB{
+     u16 ch1Freq;
+diff --git a/include/constants/pokemon.h b/include/constants/pokemon.h
+index 0d6a20e2b9e39dbc23ed0869c6eba78f9d16ed70..4e86d3b7aca10fafb5fb79c00069d991a9ad99d3 100755
+--- a/include/constants/pokemon.h
++++ b/include/constants/pokemon.h
+@@ -1,7 +1,7 @@
+ #ifndef GUARD_CONSTANTS_POKEMON_H
+ #define GUARD_CONSTANTS_POKEMON_H
+ 
+-// Pokémon types
++// Pok茅mon types
+ #define TYPE_NONE             255
+ #define TYPE_NORMAL           0
+ #define TYPE_FIGHTING         1
+@@ -23,7 +23,7 @@
+ #define TYPE_DARK             17
+ #define NUMBER_OF_MON_TYPES   18
+ 
+-// Pokémon egg groups
++// Pok茅mon egg groups
+ #define EGG_GROUP_NONE                0
+ #define EGG_GROUP_MONSTER             1
+ #define EGG_GROUP_WATER_1             2
+@@ -43,7 +43,7 @@
+ 
+ #define EGG_GROUPS_PER_MON            2
+ 
+-// Pokémon natures
++// Pok茅mon natures
+ #define NATURE_HARDY    0
+ #define NATURE_LONELY   1
+ #define NATURE_BRAVE    2
+@@ -71,7 +71,7 @@
+ #define NATURE_QUIRKY   24
+ #define NUM_NATURES     25
+ 
+-// Pokémon Stats
++// Pok茅mon Stats
+ #define STAT_HP      0
+ #define STAT_ATK     1
+ #define STAT_DEF     2
+@@ -93,7 +93,7 @@
+ // Shiny odds
+ #define SHINY_ODDS 8 // Actual probability is SHINY_ODDS/65536
+ 
+-// Ribbon IDs used by TV and Pokénav
++// Ribbon IDs used by TV and Pok茅nav
+ #define CHAMPION_RIBBON       0
+ #define COOL_RIBBON_NORMAL    1
+ #define COOL_RIBBON_SUPER     2
+@@ -133,7 +133,7 @@
+ 
+ // The above gift ribbons (Marine - World) are
+ // special distribution ribbons that correspond to
+-// 1 bit each in the Pokémon struct. Gen 4 hard-codes
++// 1 bit each in the Pok茅mon struct. Gen 4 hard-codes
+ // each of these to the given name. In Gen 3 they're
+ // used to get an index into giftRibbons in the save block,
+ // which can have a value 0-64 (0 is 'no ribbon') that
+@@ -200,7 +200,7 @@
+ #define MAX_PER_STAT_IVS 31
+ #define MAX_IV_MASK 31
+ #define USE_RANDOM_IVS (MAX_PER_STAT_IVS + 1)
+-#define MAX_PER_STAT_EVS 255
++#define MAX_PER_STAT_EVS 252
+ #define MAX_TOTAL_EVS 510
+ #define EV_ITEM_RAISE_LIMIT 100
+ 
+@@ -220,7 +220,7 @@
+ #define GROWTH_FAST         4
+ #define GROWTH_SLOW         5
+ 
+-// Body colors for Pokédex search
++// Body colors for Pok茅dex search
+ #define BODY_COLOR_RED      0
+ #define BODY_COLOR_BLUE     1
+ #define BODY_COLOR_YELLOW   2
+@@ -235,21 +235,21 @@
+ #define F_SUMMARY_SCREEN_FLIP_SPRITE 0x80
+ 
+ // Evolution types
+-#define EVO_FRIENDSHIP       1  // Pokémon levels up with friendship ≥ 220
+-#define EVO_FRIENDSHIP_DAY   2  // Pokémon levels up during the day with friendship ≥ 220
+-#define EVO_FRIENDSHIP_NIGHT 3  // Pokémon levels up at night with friendship ≥ 220
+-#define EVO_LEVEL            4  // Pokémon reaches the specified level
+-#define EVO_TRADE            5  // Pokémon is traded
+-#define EVO_TRADE_ITEM       6  // Pokémon is traded while it's holding the specified item
+-#define EVO_ITEM             7  // specified item is used on Pokémon
+-#define EVO_LEVEL_ATK_GT_DEF 8  // Pokémon reaches the specified level with attack > defense
+-#define EVO_LEVEL_ATK_EQ_DEF 9  // Pokémon reaches the specified level with attack = defense
+-#define EVO_LEVEL_ATK_LT_DEF 10 // Pokémon reaches the specified level with attack < defense
+-#define EVO_LEVEL_SILCOON    11 // Pokémon reaches the specified level with a Silcoon personality value
+-#define EVO_LEVEL_CASCOON    12 // Pokémon reaches the specified level with a Cascoon personality value
+-#define EVO_LEVEL_NINJASK    13 // Pokémon reaches the specified level (special value for Ninjask)
+-#define EVO_LEVEL_SHEDINJA   14 // Pokémon reaches the specified level (special value for Shedinja)
+-#define EVO_BEAUTY           15 // Pokémon levels up with beauty ≥ specified value
++#define EVO_FRIENDSHIP       1  // Pok茅mon levels up with friendship 鈮?220
++#define EVO_FRIENDSHIP_DAY   2  // Pok茅mon levels up during the day with friendship 鈮?220
++#define EVO_FRIENDSHIP_NIGHT 3  // Pok茅mon levels up at night with friendship 鈮?220
++#define EVO_LEVEL            4  // Pok茅mon reaches the specified level
++#define EVO_TRADE            5  // Pok茅mon is traded
++#define EVO_TRADE_ITEM       6  // Pok茅mon is traded while it's holding the specified item
++#define EVO_ITEM             7  // specified item is used on Pok茅mon
++#define EVO_LEVEL_ATK_GT_DEF 8  // Pok茅mon reaches the specified level with attack > defense
++#define EVO_LEVEL_ATK_EQ_DEF 9  // Pok茅mon reaches the specified level with attack = defense
++#define EVO_LEVEL_ATK_LT_DEF 10 // Pok茅mon reaches the specified level with attack < defense
++#define EVO_LEVEL_SILCOON    11 // Pok茅mon reaches the specified level with a Silcoon personality value
++#define EVO_LEVEL_CASCOON    12 // Pok茅mon reaches the specified level with a Cascoon personality value
++#define EVO_LEVEL_NINJASK    13 // Pok茅mon reaches the specified level (special value for Ninjask)
++#define EVO_LEVEL_SHEDINJA   14 // Pok茅mon reaches the specified level (special value for Shedinja)
++#define EVO_BEAUTY           15 // Pok茅mon levels up with beauty 鈮?specified value
+ 
+ #define EVOS_PER_MON 5
+ 
+@@ -257,13 +257,13 @@
+ #define EVO_MODE_NORMAL     0
+ #define EVO_MODE_TRADE      1
+ #define EVO_MODE_ITEM_USE   2
+-#define EVO_MODE_ITEM_CHECK 3 // If an Everstone is being held, still want to show that the stone *could* be used on that Pokémon to evolve
++#define EVO_MODE_ITEM_CHECK 3 // If an Everstone is being held, still want to show that the stone *could* be used on that Pok茅mon to evolve
+ 
+ #define MON_PIC_WIDTH 64
+ #define MON_PIC_HEIGHT 64
+ #define MON_PIC_SIZE (MON_PIC_WIDTH * MON_PIC_HEIGHT / 2)
+ 
+-// Most Pokémon have 2 frames (a default and an alternate for their animation).
++// Most Pok茅mon have 2 frames (a default and an alternate for their animation).
+ // There are 4 exceptions:
+ // - Castform has 4 frames, 1 for each form
+ // - Deoxys has 2 frames, 1 for each form
+diff --git a/include/fonts.h b/include/fonts.h
+index 47131a9b3672454c7c2f2f62b5a195abe36cbbe4..bee71dd527cebff9079702c81fd129a1dd1a1af9 100644
+--- a/include/fonts.h
++++ b/include/fonts.h
+@@ -19,3 +19,5 @@ extern const u16 gFontSmallNarrowLatinGlyphs[];
+ extern const u8 gFontSmallNarrowLatinGlyphWidths[];
+ 
+ #endif // GUARD_FONTS_H
++
++void LoadChineseFontFromResources(void);
+diff --git a/include/global.h b/include/global.h
+index 1653b3a07cdd335091c17d7e37a4f586e74c0491..0b6f60dbd273adca73a6ef74de3d41b4a6cedd6e 100644
+--- a/include/global.h
++++ b/include/global.h
+@@ -161,7 +161,7 @@ int strcmp(const char *, const char*);
+ #define ROUND_BITS_TO_BYTES(numBits) DIV_ROUND_UP(numBits, 8)
+ 
+ // NUM_DEX_FLAG_BYTES allocates more flags than it needs to, as NUM_SPECIES includes the "old unown"
+-// values that don't appear in the Pokédex. NATIONAL_DEX_COUNT does not include these values.
++// values that don't appear in the Pok茅dex. NATIONAL_DEX_COUNT does not include these values.
+ #define NUM_DEX_FLAG_BYTES ROUND_BITS_TO_BYTES(NUM_SPECIES)
+ #define NUM_FLAG_BYTES ROUND_BITS_TO_BYTES(FLAGS_COUNT)
+ #define NUM_TRENDY_SAYING_BYTES ROUND_BITS_TO_BYTES(NUM_TRENDY_SAYINGS)
+@@ -546,7 +546,7 @@ struct SaveBlock2
+     /*0x90*/ u8 filler_90[0x8];
+     /*0x98*/ struct Time localTimeOffset;
+     /*0xA0*/ struct Time lastBerryTreeUpdate;
+-    /*0xA8*/ u32 gcnLinkFlags; // Read by Pokémon Colosseum/XD
++    /*0xA8*/ u32 gcnLinkFlags; // Read by Pok茅mon Colosseum/XD
+     /*0xAC*/ u32 encryptionKey;
+     /*0xB0*/ struct PlayersApprentice playerApprentice;
+     /*0xDC*/ struct Apprentice apprentices[APPRENTICE_COUNT];
+@@ -959,13 +959,13 @@ struct ExternalEventData
+ {
+     u8 unknownExternalDataFields1[7]; // if actually used, may be broken up into different fields.
+     u32 unknownExternalDataFields2:8;
+-    u32 currentPokeCoupons:24; // PokéCoupons stored by Pokémon Colosseum and XD from Mt. Battle runs. Earned PokéCoupons are also added to totalEarnedPokeCoupons. Colosseum/XD caps this at 9,999,999, but will read up to 16,777,215.
++    u32 currentPokeCoupons:24; // Pok茅Coupons stored by Pok茅mon Colosseum and XD from Mt. Battle runs. Earned Pok茅Coupons are also added to totalEarnedPokeCoupons. Colosseum/XD caps this at 9,999,999, but will read up to 16,777,215.
+     u32 gotGoldPokeCouponTitleReward:1; // Master Ball from JP Colosseum Bonus Disc; for reaching 30,000 totalEarnedPokeCoupons
+     u32 gotSilverPokeCouponTitleReward:1; // Light Ball Pikachu from JP Colosseum Bonus Disc; for reaching 5000 totalEarnedPokeCoupons
+     u32 gotBronzePokeCouponTitleReward:1; // PP Max from JP Colosseum Bonus Disc; for reaching 2500 totalEarnedPokeCoupons
+     u32 receivedAgetoCelebi:1; // from JP Colosseum Bonus Disc
+     u32 unknownExternalDataFields3:4;
+-    u32 totalEarnedPokeCoupons:24; // Used by the JP Colosseum bonus disc. Determines PokéCoupon rank to distribute rewards. Unread in International games. Colosseum/XD caps this at 9,999,999.
++    u32 totalEarnedPokeCoupons:24; // Used by the JP Colosseum bonus disc. Determines Pok茅Coupon rank to distribute rewards. Unread in International games. Colosseum/XD caps this at 9,999,999.
+     u8 unknownExternalDataFields4[5]; // if actually used, may be broken up into different fields.
+ } __attribute__((packed)); /*size = 0x14*/
+ 
+@@ -973,11 +973,11 @@ struct ExternalEventData
+ // In Emerald, Jirachi cannot normally be received, but hacking the distribution discs allows Emerald to receive Jirachi and set the flag
+ struct ExternalEventFlags
+ {
+-    u8 usedBoxRS:1; // Set by Pokémon Box: Ruby & Sapphire; denotes whether this save has connected to it and triggered the free False Swipe Swablu Egg giveaway.
+-    u8 boxRSEggsUnlocked:2; // Set by Pokémon Box: Ruby & Sapphire; denotes the number of Eggs unlocked from deposits; 1 for ExtremeSpeed Zigzagoon (at 100 deposited), 2 for Pay Day Skitty (at 500 deposited), 3 for Surf Pichu (at 1499 deposited)
++    u8 usedBoxRS:1; // Set by Pok茅mon Box: Ruby & Sapphire; denotes whether this save has connected to it and triggered the free False Swipe Swablu Egg giveaway.
++    u8 boxRSEggsUnlocked:2; // Set by Pok茅mon Box: Ruby & Sapphire; denotes the number of Eggs unlocked from deposits; 1 for ExtremeSpeed Zigzagoon (at 100 deposited), 2 for Pay Day Skitty (at 500 deposited), 3 for Surf Pichu (at 1499 deposited)
+     //u8 padding:5;
+     u8 unknownFlag1;
+-    u8 receivedGCNJirachi; // Both the US Colosseum Bonus Disc and PAL/AUS Pokémon Channel use this field. One cannot receive a WISHMKR Jirachi and CHANNEL Jirachi with the same savefile.
++    u8 receivedGCNJirachi; // Both the US Colosseum Bonus Disc and PAL/AUS Pok茅mon Channel use this field. One cannot receive a WISHMKR Jirachi and CHANNEL Jirachi with the same savefile.
+     u8 unknownFlag3;
+     u8 unknownFlag4;
+     u8 unknownFlag5;
+diff --git a/include/link.h b/include/link.h
+index 1fc9c43a08ed57bc15c550f089a213eff7f3bb98..4ba01147227e4e58049b7d73e9a979594fa70579 100755
+--- a/include/link.h
++++ b/include/link.h
+@@ -77,12 +77,16 @@
+ #define LINKCMD_START_TRADE             0xCCDD
+ #define LINKCMD_CONFIRM_FINISH_TRADE    0xDCBA
+ #define LINKCMD_SET_MONS_TO_TRADE       0xDDDD
++#define LINKCMD_SELECT_PARTNER_MON      0xDDDA
+ #define LINKCMD_PLAYER_CANCEL_TRADE     0xDDEE
+ #define LINKCMD_REQUEST_CANCEL          0xEEAA
+ #define LINKCMD_BOTH_CANCEL_TRADE       0xEEBB
+ #define LINKCMD_PARTNER_CANCEL_TRADE    0xEECC
+ #define LINKCMD_NONE                    0xEFFF
+ 
++// Synthetic trainer id used by the PC trade bot's link player.
++#define PORT_BOT_TRAINER_ID             0x12345678
++
+ #define LINKTYPE_TRADE                 0x1111
+ #define LINKTYPE_TRADE_CONNECTING      0x1122
+ #define LINKTYPE_TRADE_SETUP           0x1133
+diff --git a/include/pokemon.h b/include/pokemon.h
+index 21e39c4e618ce8c9c821097c844deee592181681..c87bb2a0cfe5782eb972150b417992f40bc5663b 100755
+--- a/include/pokemon.h
++++ b/include/pokemon.h
+@@ -378,6 +378,18 @@ extern struct SpriteTemplate gMultiuseSpriteTemplate;
+ 
+ extern struct BattleMove gBattleMoves[];
+ extern const struct BattleMove gBattleMoves_ROM[];
++
++// Gen 4+ physical/special split. Gen 3 picked the damage class from the move's
++// type; this table gives each move its modern (Gen 9) damage class.
++#define CATEGORY_PHYSICAL 0
++#define CATEGORY_SPECIAL  1
++#define CATEGORY_STATUS   2
++
++extern const u8 gBattleMoveCategories[];
++
++#define IS_MOVE_PHYSICAL(move) (gBattleMoveCategories[(move)] == CATEGORY_PHYSICAL)
++#define IS_MOVE_SPECIAL(move)  (gBattleMoveCategories[(move)] == CATEGORY_SPECIAL)
++
+ extern const u8 gFacilityClassToPicIndex[];
+ extern const u8 gFacilityClassToTrainerClass[];
+ extern struct SpeciesInfo gSpeciesInfo[NUM_SPECIES];
+diff --git a/include/strings.h b/include/strings.h
+index 58b142159c74ff16bcf9cb88be5f0cb46d0ec176..bba9045af98c49da84f74b006eda9e267fcb5845 100755
+--- a/include/strings.h
++++ b/include/strings.h
+@@ -1,6 +1,9 @@
+ #ifndef GUARD_STRINGS_H
+ #define GUARD_STRINGS_H
+ 
++#include "gba/types.h"
++#include "global.h"
++
+ // Placeholders
+ extern const u8 gText_ExpandedPlaceholder_Empty[];
+ extern const u8 gText_ExpandedPlaceholder_Kun[];
+@@ -533,7 +536,7 @@ extern const u8 gText_Speed[];
+ extern const u8 gText_Dash[];
+ extern const u8 gText_Plus[];
+ 
+-//Pokédex text
++//Pok鑼卍ex text
+ extern const u8 gText_CryOf[];
+ extern const u8 gText_SizeComparedTo[];
+ extern const u8 gText_PokedexRegistration[];
+@@ -1135,7 +1138,7 @@ extern const u8 gTrickHouse_Mechadoll_Six2[];
+ extern const u8 gTrickHouse_Mechadoll_Seven2[];
+ extern const u8 gTrickHouse_Mechadoll_Eight2[];
+ 
+-// Pokédex strings
++// Pok鑼卍ex strings
+ extern const u8 gText_SearchForPkmnBasedOnParameters[];
+ extern const u8 gText_SwitchPokedexListings[];
+ extern const u8 gText_ReturnToPokedex[];
+@@ -2888,7 +2891,7 @@ extern const u8 gText_WantToPlayAgain[];
+ extern const u8 gText_CommunicationStandby3[];
+ extern const u8 gText_SomeoneDroppedOut[];
+ 
+-// Pokémon jump
++// Pok鑼卪on jump
+ extern const u8 gText_WantToPlayAgain2[];
+ extern const u8 gText_SomeoneDroppedOut2[];
+ extern const u8 gText_CommunicationStandby4[];
+@@ -2963,7 +2966,7 @@ extern const u8 gText_CutenessContest[];
+ extern const u8 gText_SmartnessContest[];
+ extern const u8 gText_ToughnessContest[];
+ 
+-// PokéNav Match Call
++// Pok鑼匩av Match Call
+ extern const u8 gText_CallCantBeMadeHere[];
+ extern const u8 gText_NumberRegistered[];
+ extern const u8 gText_NumberOfBattles[];
+@@ -2973,7 +2976,7 @@ extern const u8 gText_Call[];
+ extern const u8 gText_Check[];
+ extern const u8 gText_Cancel6[];
+ 
+-// PokéNav Menu Handler
++// Pok鑼匩av Menu Handler
+ extern const u8 gText_CheckMapOfHoenn[];
+ extern const u8 gText_CheckPokemonInDetail[];
+ extern const u8 gText_CallRegisteredTrainer[];
+@@ -2990,7 +2993,7 @@ extern const u8 gText_FindToughPokemon[];
+ extern const u8 gText_ReturnToConditionMenu[];
+ extern const u8 gText_NoRibbonWinners[];
+ 
+-// PokéNav
++// Pok鑼匩av
+ extern const u8 gText_NumberIndex[];
+ extern const u8 gText_RibbonsF700[];
+ 
+diff --git a/include/strings_ch.h b/include/strings_ch.h
+index 3e48cc982ba8b313be54624f89bd0b312073ebf5..b2162097e38127ff3f0b864d55c6875f89628001 100644
+--- a/include/strings_ch.h
++++ b/include/strings_ch.h
+@@ -8,5 +8,6 @@ extern u8 gLanguage;
+ 
+ void SetLanguage(u8 language);
+ const u8 *LocalizeString(const u8 *str);
++void LoadLocalizedStrings(void);
+ 
+ #endif
+diff --git a/src/battle_controller_player.c b/src/battle_controller_player.c
+index cf043100530c7b7f7920a471e28d70407cf5aad0..2df7a91eee63d50ad42a0dedf17875647b8dbe77 100644
+--- a/src/battle_controller_player.c
++++ b/src/battle_controller_player.c
+@@ -37,6 +37,11 @@
+ #include "constants/trainers.h"
+ #include "constants/rgb.h"
+ 
++#if defined(PLATFORM_WIN32) || defined(PLATFORM_SDL2)
++#include "battle_bot.h"
++#include "battle_util.h"
++#endif
++
+ static void PlayerHandleGetMonData(void);
+ static void PlayerHandleSetMonData(void);
+ static void PlayerHandleSetRawMonData(void);
+@@ -474,6 +479,31 @@ static void HandleInputChooseMove(void)
+     bool32 canSelectTarget = FALSE;
+     struct ChooseMoveStruct *moveInfo = (struct ChooseMoveStruct *)(&gBattleBufferA[gActiveBattler][4]);
+ 
++#if defined(PLATFORM_WIN32) || defined(PLATFORM_SDL2)
++    if (BattleBot_IsAutoBattleActive())
++    {
++        u8 unusable = CheckMoveLimitations(gActiveBattler, 0, MOVE_LIMITATIONS_ALL);
++
++        if (unusable != ALL_MOVES_MASK && (unusable & gBitTable[gMoveSelectionCursor[gActiveBattler]]))
++        {
++            s32 i;
++
++            for (i = 0; i < MAX_MON_MOVES; i++)
++            {
++                if (!(unusable & gBitTable[i]))
++                {
++                    MoveSelectionDestroyCursorAt(gMoveSelectionCursor[gActiveBattler]);
++                    gMoveSelectionCursor[gActiveBattler] = i;
++                    MoveSelectionCreateCursorAt(gMoveSelectionCursor[gActiveBattler], 0);
++                    MoveSelectionDisplayPpNumber();
++                    MoveSelectionDisplayMoveType();
++                    break;
++                }
++            }
++        }
++    }
++#endif
++
+     if (JOY_HELD(DPAD_ANY) && gSaveBlock2Ptr->optionsButtonMode == OPTIONS_BUTTON_MODE_L_EQUALS_A)
+         gPlayerDpadHoldFrames++;
+     else
+@@ -2679,6 +2709,31 @@ static void PlayerHandleChoosePokemon(void)
+     for (i = 0; i < (int)ARRAY_COUNT(gBattlePartyCurrentOrder); i++)
+         gBattlePartyCurrentOrder[i] = gBattleBufferA[gActiveBattler][4 + i];
+ 
++#if defined(PLATFORM_WIN32) || defined(PLATFORM_SDL2)
++    if (BattleBot_IsAutoBattleActive())
++    {
++        s32 partySlot = -1;
++
++        for (i = 0; i < gPlayerPartyCount; i++)
++        {
++            if (i == gBattlerPartyIndexes[gActiveBattler])
++                continue;
++            if (GetMonData(&gPlayerParty[i], MON_DATA_SPECIES, NULL) == SPECIES_NONE)
++                continue;
++            if (GetMonData(&gPlayerParty[i], MON_DATA_HP, NULL) == 0)
++                continue;
++            partySlot = i;
++            break;
++        }
++        if (partySlot != -1)
++        {
++            BtlController_EmitChosenMonReturnValue(B_COMM_TO_ENGINE, partySlot, gBattlePartyCurrentOrder);
++            PlayerBufferExecCompleted();
++            return;
++        }
++    }
++#endif
++
+     if (gBattleTypeFlags & BATTLE_TYPE_ARENA && (gBattleBufferA[gActiveBattler][1] & 0xF) != PARTY_ACTION_CANT_SWITCH)
+     {
+         BtlController_EmitChosenMonReturnValue(B_COMM_TO_ENGINE, gBattlerPartyIndexes[gActiveBattler] + 1, gBattlePartyCurrentOrder);
+diff --git a/src/battle_interface.c b/src/battle_interface.c
+index d9fe5641c60a36d94f52ae60db8538e15fca6880..bdd9182a26f31bce171950f36bdf68a8cda2c59a 100644
+--- a/src/battle_interface.c
++++ b/src/battle_interface.c
+@@ -2336,6 +2336,12 @@ static void MoveBattleBarGraphically(u8 battler, u8 whichBar)
+ 
+ static s32 CalcNewBarValue(s32 maxValue, s32 oldValue, s32 receivedValue, s32 *currValue, u8 scale, u16 toAdd)
+ {
++    if (maxValue == 0)
++    {
++        *currValue = 0;
++        return 0;
++    }
++
+     s32 ret, newValue;
+     scale *= 8;
+ 
+@@ -2415,6 +2421,16 @@ static s32 CalcNewBarValue(s32 maxValue, s32 oldValue, s32 receivedValue, s32 *c
+ 
+ static u8 CalcBarFilledPixels(s32 maxValue, s32 oldValue, s32 receivedValue, s32 *currValue, u8 *pixelsArray, u8 scale)
+ {
++    if (maxValue <= 0)
++    {
++        u8 j;
++
++        for (j = 0; j < scale; j++)
++            pixelsArray[j] = 0;
++        *currValue = 0;
++        return 0;
++    }
++
+     u8 pixels, filledPixels, totalPixels;
+     u8 i;
+ 
+@@ -2499,6 +2515,9 @@ static void Debug_TestHealthBar_Helper(struct TestingBar *barInfo, s32 *currValu
+ 
+ static u8 GetScaledExpFraction(s32 oldValue, s32 receivedValue, s32 maxValue, u8 scale)
+ {
++    if (maxValue <= 0)
++        return 0;
++
+     s32 newVal, result;
+     s8 oldToMax, newToMax;
+ 
+@@ -2519,7 +2538,12 @@ static u8 GetScaledExpFraction(s32 oldValue, s32 receivedValue, s32 maxValue, u8
+ 
+ u8 GetScaledHPFraction(s16 hp, s16 maxhp, u8 scale)
+ {
+-    u8 result = hp * scale / maxhp;
++    u8 result;
++
++    if (maxhp <= 0)
++        return 0;
++
++    result = hp * scale / maxhp;
+ 
+     if (result == 0 && hp > 0)
+         return 1;
+diff --git a/src/battle_main.c b/src/battle_main.c
+index bd0574b1c4080430ef9491c7b550321fda2688dd..c26014cb2072a7bf0ebb6ac6d80b56d2d3f9b6a6 100644
+--- a/src/battle_main.c
++++ b/src/battle_main.c
+@@ -270,7 +270,7 @@ const struct SpriteTemplate gUnusedBattleInitSprite =
+     .callback = SpriteCB_UnusedBattleInit,
+ };
+ 
+-static const u8 sText_ShedinjaJpnName[] = _("ヌケニン"); // Nukenin
++static const u8 sText_ShedinjaJpnName[] = _("Nukenin"); // Nukenin
+ 
+ const struct OamData gOamData_BattleSpriteOpponentSide =
+ {
+@@ -329,10 +329,10 @@ static const s8 sCenterToCornerVecXs[8] ={-32, -16, -16, -32, -32};
+ 
+ // format: attacking type, defending type, damage multiplier
+ // the multiplier is a (decimal) fixed-point number:
+-// 20 is ×2.0 TYPE_MUL_SUPER_EFFECTIVE
+-// 10 is ×1.0 TYPE_MUL_NORMAL
+-// 05 is ×0.5 TYPE_MUL_NOT_EFFECTIVE
+-// 00 is ×0.0 TYPE_MUL_NO_EFFECT
++// 20 is 鑴?.0 TYPE_MUL_SUPER_EFFECTIVE
++// 10 is 鑴?.0 TYPE_MUL_NORMAL
++// 05 is 鑴?.5 TYPE_MUL_NOT_EFFECTIVE
++// 00 is 鑴?.0 TYPE_MUL_NO_EFFECT
+ const u8 gTypeEffectiveness[336] =
+ {
+     TYPE_NORMAL, TYPE_ROCK, TYPE_MUL_NOT_EFFECTIVE,
+@@ -567,13 +567,13 @@ static void (*const sEndTurnFuncsTable[])(void) =
+     [B_OUTCOME_MON_TELEPORTED]    = HandleEndTurn_FinishBattle,
+ };
+ 
+-const u8 gStatusConditionString_PoisonJpn[] = _("どく$$$$$");
+-const u8 gStatusConditionString_SleepJpn[] = _("ねむり$$$$");
+-const u8 gStatusConditionString_ParalysisJpn[] = _("まひ$$$$$");
+-const u8 gStatusConditionString_BurnJpn[] = _("やけど$$$$");
+-const u8 gStatusConditionString_IceJpn[] = _("こおり$$$$");
+-const u8 gStatusConditionString_ConfusionJpn[] = _("こんらん$$$");
+-const u8 gStatusConditionString_LoveJpn[] = _("メロメロ$$$");
++const u8 gStatusConditionString_PoisonJpn[] = _("PSN$$$$");
++const u8 gStatusConditionString_SleepJpn[] = _("SLP$$$");
++const u8 gStatusConditionString_ParalysisJpn[] = _("PAR$$$$");
++const u8 gStatusConditionString_BurnJpn[] = _("BRN$$$");
++const u8 gStatusConditionString_IceJpn[] = _("FRZ$$$");
++const u8 gStatusConditionString_ConfusionJpn[] = _("CNF$$");
++const u8 gStatusConditionString_LoveJpn[] = _("LOV$$$");
+ 
+ const u8 *const gStatusConditionStringsTable[][2] =
+ {
+@@ -1034,10 +1034,10 @@ static void CB2_HandleStartBattle(void)
+         }
+         break;
+     case 3:
+-        // Link battle, send/receive party Pokémon 2 at a time
++        // Link battle, send/receive party Pok鑼卪on 2 at a time
+         if (IsLinkTaskFinished())
+         {
+-            // Send Pokémon 1-2
++            // Send Pok鑼卪on 1-2
+             SendBlock(BitmaskAllOtherLinkPlayers(), gPlayerParty, sizeof(struct Pokemon) * 2);
+             gBattleCommunication[MULTIUSE_STATE]++;
+         }
+@@ -1045,7 +1045,7 @@ static void CB2_HandleStartBattle(void)
+     case 4:
+         if ((GetBlockReceivedStatus() & 3) == 3)
+         {
+-            // Recv Pokémon 1-2
++            // Recv Pok鑼卪on 1-2
+             ResetBlockReceivedFlags();
+             memcpy(gEnemyParty, gBlockRecvBuffer[enemyMultiplayerId], sizeof(struct Pokemon) * 2);
+             gBattleCommunication[MULTIUSE_STATE]++;
+@@ -1054,7 +1054,7 @@ static void CB2_HandleStartBattle(void)
+     case 7:
+         if (IsLinkTaskFinished())
+         {
+-            // Send Pokémon 3-4
++            // Send Pok鑼卪on 3-4
+             SendBlock(BitmaskAllOtherLinkPlayers(), &gPlayerParty[2], sizeof(struct Pokemon) * 2);
+             gBattleCommunication[MULTIUSE_STATE]++;
+         }
+@@ -1062,7 +1062,7 @@ static void CB2_HandleStartBattle(void)
+     case 8:
+         if ((GetBlockReceivedStatus() & 3) == 3)
+         {
+-            // Recv Pokémon 3-4
++            // Recv Pok鑼卪on 3-4
+             ResetBlockReceivedFlags();
+             memcpy(&gEnemyParty[2], gBlockRecvBuffer[enemyMultiplayerId], sizeof(struct Pokemon) * 2);
+             gBattleCommunication[MULTIUSE_STATE]++;
+@@ -1071,7 +1071,7 @@ static void CB2_HandleStartBattle(void)
+     case 11:
+         if (IsLinkTaskFinished())
+         {
+-            // Send Pokémon 5-6
++            // Send Pok鑼卪on 5-6
+             SendBlock(BitmaskAllOtherLinkPlayers(), &gPlayerParty[4], sizeof(struct Pokemon) * 2);
+             gBattleCommunication[MULTIUSE_STATE]++;
+         }
+@@ -1079,7 +1079,7 @@ static void CB2_HandleStartBattle(void)
+     case 12:
+         if ((GetBlockReceivedStatus() & 3) == 3)
+         {
+-            // Recv Pokémon 5-6
++            // Recv Pok鑼卪on 5-6
+             ResetBlockReceivedFlags();
+             memcpy(&gEnemyParty[4], gBlockRecvBuffer[enemyMultiplayerId], sizeof(struct Pokemon) * 2);
+ 
+@@ -1144,7 +1144,7 @@ static void CB2_HandleStartBattle(void)
+                 gBattleTypeFlags |= BATTLE_TYPE_LINK_IN_BATTLE;
+         }
+         break;
+-    // Introduce short delays between sending party Pokémon for link
++    // Introduce short delays between sending party Pok鑼卪on for link
+     case 5:
+     case 9:
+     case 13:
+@@ -1246,10 +1246,10 @@ static void CB2_HandleStartMultiPartnerBattle(void)
+         }
+         break;
+     case 3:
+-        // Link battle, send/receive party Pokémon in groups
++        // Link battle, send/receive party Pok鑼卪on in groups
+         if (IsLinkTaskFinished())
+         {
+-            // Send Pokémon 1-2
++            // Send Pok鑼卪on 1-2
+             SendBlock(BitmaskAllOtherLinkPlayers(), gPlayerParty, sizeof(struct Pokemon) * 2);
+             gBattleCommunication[MULTIUSE_STATE]++;
+         }
+@@ -1257,7 +1257,7 @@ static void CB2_HandleStartMultiPartnerBattle(void)
+     case 4:
+         if ((GetBlockReceivedStatus() & 3) == 3)
+         {
+-            // Recv partner's Pokémon 1-2, and copy partner's and own Pokémon into party positions
++            // Recv partner's Pok鑼卪on 1-2, and copy partner's and own Pok鑼卪on into party positions
+             ResetBlockReceivedFlags();
+             if (gLinkPlayers[playerMultiplayerId].id != 0)
+             {
+@@ -1275,7 +1275,7 @@ static void CB2_HandleStartMultiPartnerBattle(void)
+     case 5:
+         if (IsLinkTaskFinished())
+         {
+-            // Send Pokémon 3
++            // Send Pok鑼卪on 3
+             SendBlock(BitmaskAllOtherLinkPlayers(), &gPlayerParty[2], sizeof(struct Pokemon));
+             gBattleCommunication[MULTIUSE_STATE]++;
+         }
+@@ -1283,7 +1283,7 @@ static void CB2_HandleStartMultiPartnerBattle(void)
+     case 6:
+         if ((GetBlockReceivedStatus() & 3) == 3)
+         {
+-            // Recv partner's Pokémon 3, and copy partner's and own Pokémon into party positions
++            // Recv partner's Pok鑼卪on 3, and copy partner's and own Pok鑼卪on into party positions
+             ResetBlockReceivedFlags();
+             if (gLinkPlayers[playerMultiplayerId].id != 0)
+             {
+@@ -1301,7 +1301,7 @@ static void CB2_HandleStartMultiPartnerBattle(void)
+     case 7:
+         if (IsLinkTaskFinished())
+         {
+-            // Send enemy Pokémon 1-2 to partner
++            // Send enemy Pok鑼卪on 1-2 to partner
+             SendBlock(BitmaskAllOtherLinkPlayers(), gEnemyParty, sizeof(struct Pokemon) * 2);
+             gBattleCommunication[MULTIUSE_STATE]++;
+         }
+@@ -1309,7 +1309,7 @@ static void CB2_HandleStartMultiPartnerBattle(void)
+     case 8:
+         if ((GetBlockReceivedStatus() & 3) == 3)
+         {
+-            // Recv enemy Pokémon 1-2 (if not master)
++            // Recv enemy Pok鑼卪on 1-2 (if not master)
+             ResetBlockReceivedFlags();
+             if (GetMultiplayerId() != 0)
+                 memcpy(gEnemyParty, gBlockRecvBuffer[0], sizeof(struct Pokemon) * 2);
+@@ -1319,7 +1319,7 @@ static void CB2_HandleStartMultiPartnerBattle(void)
+     case 9:
+         if (IsLinkTaskFinished())
+         {
+-            // Send enemy Pokémon 3-4 to partner
++            // Send enemy Pok鑼卪on 3-4 to partner
+             SendBlock(BitmaskAllOtherLinkPlayers(), &gEnemyParty[2], sizeof(struct Pokemon) * 2);
+             gBattleCommunication[MULTIUSE_STATE]++;
+         }
+@@ -1327,7 +1327,7 @@ static void CB2_HandleStartMultiPartnerBattle(void)
+     case 10:
+         if ((GetBlockReceivedStatus() & 3) == 3)
+         {
+-            // Recv enemy Pokémon 3-4 (if not master)
++            // Recv enemy Pok鑼卪on 3-4 (if not master)
+             ResetBlockReceivedFlags();
+             if (GetMultiplayerId() != 0)
+                 memcpy(&gEnemyParty[2], gBlockRecvBuffer[0], sizeof(struct Pokemon) * 2);
+@@ -1337,7 +1337,7 @@ static void CB2_HandleStartMultiPartnerBattle(void)
+     case 11:
+         if (IsLinkTaskFinished())
+         {
+-            // Send enemy Pokémon 5-6 to partner
++            // Send enemy Pok鑼卪on 5-6 to partner
+             SendBlock(BitmaskAllOtherLinkPlayers(), &gEnemyParty[4], sizeof(struct Pokemon) * 2);
+             gBattleCommunication[MULTIUSE_STATE]++;
+         }
+@@ -1345,7 +1345,7 @@ static void CB2_HandleStartMultiPartnerBattle(void)
+     case 12:
+         if ((GetBlockReceivedStatus() & 3) == 3)
+         {
+-            // Recv enemy Pokémon 5-6 (if not master)
++            // Recv enemy Pok鑼卪on 5-6 (if not master)
+             ResetBlockReceivedFlags();
+             if (GetMultiplayerId() != 0)
+                 memcpy(&gEnemyParty[4], gBlockRecvBuffer[0], sizeof(struct Pokemon) * 2);
+@@ -1996,9 +1996,9 @@ static u8 CreateNPCTrainerParty(struct Pokemon *party, u16 trainerNum, bool8 fir
+             if (trainer->doubleBattle == TRUE)
+                 personalityValue = 0x80;
+             else if (trainer->encounterMusic_gender & F_TRAINER_FEMALE)
+-                personalityValue = 0x78; // Use personality more likely to result in a female Pokémon
++                personalityValue = 0x78; // Use personality more likely to result in a female Pok鑼卪on
+             else
+-                personalityValue = 0x88; // Use personality more likely to result in a male Pokémon
++                personalityValue = 0x88; // Use personality more likely to result in a male Pok鑼卪on
+ 
+             for (j = 0; trainer->trainerName[j] != EOS; j++)
+                 nameHash += trainer->trainerName[j];
+@@ -3001,7 +3001,7 @@ static void SpriteCB_TrainerThrowObject_Main(struct Sprite *sprite)
+ }
+ 
+ // Sprite callback for a trainer back pic to throw an object
+-// (Wally throwing a ball, throwing Pokéblocks/balls in the Safari Zone)
++// (Wally throwing a ball, throwing Pok鑼卋locks/balls in the Safari Zone)
+ void SpriteCB_TrainerThrowObject(struct Sprite *sprite)
+ {
+     StartSpriteAnim(sprite, 1);
+@@ -4651,7 +4651,7 @@ u8 GetWhoStrikesFirst(u8 battler1, u8 battler2, bool8 ignoreChosenMoves)
+         speedBattler1 /= 2;
+ 
+     if (gBattleMons[battler1].status1 & STATUS1_PARALYSIS)
+-        speedBattler1 /= 4;
++        speedBattler1 /= 2;
+ 
+     if (holdEffect == HOLD_EFFECT_QUICK_CLAW && gRandomTurnNumber < (0xFFFF * holdEffectParam) / 100)
+         speedBattler1 = UINT_MAX;
+@@ -4685,7 +4685,7 @@ u8 GetWhoStrikesFirst(u8 battler1, u8 battler2, bool8 ignoreChosenMoves)
+         speedBattler2 /= 2;
+ 
+     if (gBattleMons[battler2].status1 & STATUS1_PARALYSIS)
+-        speedBattler2 /= 4;
++        speedBattler2 /= 2;
+ 
+     if (holdEffect == HOLD_EFFECT_QUICK_CLAW && gRandomTurnNumber < (0xFFFF * holdEffectParam) / 100)
+         speedBattler2 = UINT_MAX;
+diff --git a/src/battle_script_commands.c b/src/battle_script_commands.c
+index d4fae17eac16492622c49fe16ebc6c1750132865..8ff38d033867a865c9d1205ff76705e190a6ab43 100644
+--- a/src/battle_script_commands.c
++++ b/src/battle_script_commands.c
+@@ -602,8 +602,8 @@ static const struct StatFractions sAccuracyStageRatios[] =
+     {  3,   1}, // +6
+ };
+ 
+-// The chance is 1/N for each stage.
+-static const u16 sCriticalHitChance[] = {16, 8, 4, 3, 2};
++// The chance is 1/N for each stage (Gen 7+: +0 is 1/24).
++static const u16 sCriticalHitChance[] = {24, 8, 2, 1, 1};
+ 
+ static const u32 sStatusFlagsForMoveEffects[NUM_MOVE_EFFECTS] =
+ {
+@@ -716,7 +716,7 @@ static const struct SpriteTemplate sSpriteTemplate_MonIconOnLvlUpBanner =
+     .callback = SpriteCB_MonIconOnLvlUpBanner
+ };
+ 
+-static const u16 sProtectSuccessRates[] = {USHRT_MAX, USHRT_MAX / 2, USHRT_MAX / 4, USHRT_MAX / 8};
++static const u16 sProtectSuccessRates[] = {USHRT_MAX, USHRT_MAX / 3, USHRT_MAX / 9, USHRT_MAX / 27, USHRT_MAX / 81};
+ 
+ #define MIMIC_FORBIDDEN_END             0xFFFE
+ #define METRONOME_FORBIDDEN_END         0xFFFF
+@@ -1153,7 +1153,7 @@ static void Cmd_accuracycheck(void)
+             calc = (calc * 130) / 100; // 1.3 compound eyes boost
+         if (WEATHER_HAS_EFFECT && gBattleMons[gBattlerTarget].ability == ABILITY_SAND_VEIL && gBattleWeather & B_WEATHER_SANDSTORM)
+             calc = (calc * 80) / 100; // 1.2 sand veil loss
+-        if (gBattleMons[gBattlerAttacker].ability == ABILITY_HUSTLE && IS_TYPE_PHYSICAL(type))
++        if (gBattleMons[gBattlerAttacker].ability == ABILITY_HUSTLE && IS_MOVE_PHYSICAL(move))
+             calc = (calc * 80) / 100; // 1.2 hustle loss
+ 
+         if (gBattleMons[gBattlerTarget].item == ITEM_ENIGMA_BERRY)
+@@ -1293,7 +1293,9 @@ static void Cmd_damagecalc(void)
+     gBattleMoveDamage = CalculateBaseDamage(&gBattleMons[gBattlerAttacker], &gBattleMons[gBattlerTarget], gCurrentMove,
+                                             sideStatus, gDynamicBasePower,
+                                             gBattleStruct->dynamicMoveType, gBattlerAttacker, gBattlerTarget);
+-    gBattleMoveDamage = gBattleMoveDamage * gCritMultiplier * gBattleScripting.dmgMultiplier;
++    if (gCritMultiplier == 2)
++        gBattleMoveDamage = gBattleMoveDamage * 3 / 2;
++    gBattleMoveDamage = gBattleMoveDamage * gBattleScripting.dmgMultiplier;
+ 
+     if (gStatuses3[gBattlerAttacker] & STATUS3_CHARGED_UP && gBattleMoves[gCurrentMove].type == TYPE_ELECTRIC)
+         gBattleMoveDamage *= 2;
+@@ -1310,7 +1312,9 @@ void AI_CalcDmg(u8 attacker, u8 defender)
+                                             sideStatus, gDynamicBasePower,
+                                             gBattleStruct->dynamicMoveType, attacker, defender);
+     gDynamicBasePower = 0;
+-    gBattleMoveDamage = gBattleMoveDamage * gCritMultiplier * gBattleScripting.dmgMultiplier;
++    if (gCritMultiplier == 2)
++        gBattleMoveDamage = gBattleMoveDamage * 3 / 2;
++    gBattleMoveDamage = gBattleMoveDamage * gBattleScripting.dmgMultiplier;
+ 
+     if (gStatuses3[attacker] & STATUS3_CHARGED_UP && gBattleMoves[gCurrentMove].type == TYPE_ELECTRIC)
+         gBattleMoveDamage *= 2;
+@@ -1935,7 +1939,7 @@ static void Cmd_datahpupdate(void)
+                 // Note: While physicalDmg/specialDmg below are only distinguished between for Counter/Mirror Coat, they are
+                 //       used in combination as general damage trackers for other purposes. specialDmg is additionally used
+                 //       to help determine if a fire move should defrost the target.
+-                if (IS_TYPE_PHYSICAL(moveType) && !(gHitMarker & HITMARKER_PASSIVE_HP_UPDATE) && gCurrentMove != MOVE_PAIN_SPLIT)
++                if (IS_MOVE_PHYSICAL(gCurrentMove) && !(gHitMarker & HITMARKER_PASSIVE_HP_UPDATE) && gCurrentMove != MOVE_PAIN_SPLIT)
+                 {
+                     // Record physical damage/attacker for Counter
+                     gProtectStructs[gActiveBattler].physicalDmg = gHpDealt;
+@@ -1951,7 +1955,7 @@ static void Cmd_datahpupdate(void)
+                         gSpecialStatuses[gActiveBattler].physicalBattlerId = gBattlerTarget;
+                     }
+                 }
+-                else if (!IS_TYPE_PHYSICAL(moveType) && !(gHitMarker & HITMARKER_PASSIVE_HP_UPDATE))
++                else if (IS_MOVE_SPECIAL(gCurrentMove) && !(gHitMarker & HITMARKER_PASSIVE_HP_UPDATE))
+                 {
+                     // Record special damage/attacker for Mirror Coat
+                     gProtectStructs[gActiveBattler].specialDmg = gHpDealt;
+@@ -2478,7 +2482,7 @@ void SetMoveEffect(bool8 primary, u8 certain)
+             BattleScriptPush(gBattlescriptCurrInstr + 1);
+ 
+             if (sStatusFlagsForMoveEffects[gBattleCommunication[MOVE_EFFECT_BYTE]] == STATUS1_SLEEP)
+-                gBattleMons[gEffectBattler].status1 |= STATUS1_SLEEP_TURN((Random() & 3) + 2); // 2-5 turns
++                gBattleMons[gEffectBattler].status1 |= STATUS1_SLEEP_TURN((Random() % 3) + 1); // 1-3 turns (Gen 5+)
+             else
+                 gBattleMons[gEffectBattler].status1 |= sStatusFlagsForMoveEffects[gBattleCommunication[MOVE_EFFECT_BYTE]];
+ 
+@@ -2538,7 +2542,7 @@ void SetMoveEffect(bool8 primary, u8 certain)
+                 }
+                 else
+                 {
+-                    gBattleMons[gEffectBattler].status2 |= STATUS2_CONFUSION_TURN(((Random()) % 4) + 2); // 2-5 turns
++                    gBattleMons[gEffectBattler].status2 |= STATUS2_CONFUSION_TURN(((Random()) % 4) + 2); // 2-4 turns
+ 
+                     BattleScriptPush(gBattlescriptCurrInstr + 1);
+                     gBattlescriptCurrInstr = sMoveEffectBS_Ptrs[gBattleCommunication[MOVE_EFFECT_BYTE]];
+@@ -3380,7 +3384,7 @@ static void Cmd_getexp(void)
+ 
+                     if (IsTradedMon(&gPlayerParty[gBattleStruct->expGetterMonId]))
+                     {
+-                        // check if the Pokémon doesn't belong to the player
++                        // check if the Pok鑼卪on doesn't belong to the player
+                         if (gBattleTypeFlags & BATTLE_TYPE_INGAME_PARTNER && gBattleStruct->expGetterMonId >= 3)
+                         {
+                             i = STRINGID_EMPTYSTRING4;
+@@ -3542,7 +3546,7 @@ static void Cmd_checkteamslost(void)
+     // Get total HP for the player's party to determine if the player has lost
+     if (gBattleTypeFlags & BATTLE_TYPE_INGAME_PARTNER && gPartnerTrainerId == TRAINER_STEVEN_PARTNER)
+     {
+-        // In multi battle with Steven, skip his Pokémon
++        // In multi battle with Steven, skip his Pok鑼卪on
+         for (i = 0; i < MULTI_PARTY_SIZE; i++)
+         {
+             if (GetMonData(&gPlayerParty[i], MON_DATA_SPECIES) && !GetMonData(&gPlayerParty[i], MON_DATA_IS_EGG))
+@@ -4479,7 +4483,7 @@ static void Cmd_moveend(void)
+             }
+             gBattleScripting.moveendState++;
+             break;
+-        case MOVEEND_NEXT_TARGET: // For moves hitting two opposing Pokémon.
++        case MOVEEND_NEXT_TARGET: // For moves hitting two opposing Pok鑼卪on.
+             if (!(gHitMarker & HITMARKER_UNABLE_TO_USE_MOVE) && gBattleTypeFlags & BATTLE_TYPE_DOUBLE
+                 && !gProtectStructs[gBattlerAttacker].chargingTurn && gBattleMoves[gCurrentMove].target == MOVE_TARGET_BOTH
+                 && !(gHitMarker & HITMARKER_NO_ATTACKSTRING))
+@@ -4869,9 +4873,9 @@ static void Cmd_jumpifcantswitch(void)
+     }
+ }
+ 
+-// Opens the party screen to choose a new Pokémon to send out.
+-// slotId is the Pokémon to replace.
+-// Note that this is not used by the Switch action, only replacing fainted Pokémon or Baton Pass
++// Opens the party screen to choose a new Pok鑼卪on to send out.
++// slotId is the Pok鑼卪on to replace.
++// Note that this is not used by the Switch action, only replacing fainted Pok鑼卪on or Baton Pass
+ static void ChooseMonToSendOut(u8 slotId)
+ {
+     *(gBattleStruct->battlerPartyIndexes + gActiveBattler) = gBattlerPartyIndexes[gActiveBattler];
+@@ -5945,7 +5949,7 @@ static void Cmd_drawlvlupbox(void)
+ {
+     if (gBattleScripting.drawlvlupboxState == 0)
+     {
+-        // If the Pokémon getting exp is not in-battle then
++        // If the Pok鑼卪on getting exp is not in-battle then
+         // slide out a banner with their name and icon on it.
+         // Otherwise skip ahead.
+         if (IsMonGettingExpSentOut())
+@@ -6524,6 +6528,7 @@ static void Cmd_setprotectlike(void)
+ {
+     bool8 notLastTurn = TRUE;
+     u16 lastMove = gLastResultingMoves[gBattlerAttacker];
++    u32 protectIndex;
+ 
+     if (lastMove != MOVE_PROTECT && lastMove != MOVE_DETECT && lastMove != MOVE_ENDURE)
+         gDisableStructs[gBattlerAttacker].protectUses = 0;
+@@ -6531,7 +6536,10 @@ static void Cmd_setprotectlike(void)
+     if (gCurrentTurnActionNumber == (gBattlersCount - 1))
+         notLastTurn = FALSE;
+ 
+-    if (sProtectSuccessRates[gDisableStructs[gBattlerAttacker].protectUses] >= Random() && notLastTurn)
++    protectIndex = gDisableStructs[gBattlerAttacker].protectUses;
++    if (protectIndex >= ARRAY_COUNT(sProtectSuccessRates))
++        protectIndex = ARRAY_COUNT(sProtectSuccessRates) - 1;
++    if (sProtectSuccessRates[protectIndex] >= Random() && notLastTurn)
+     {
+         if (gBattleMoves[gCurrentMove].effect == EFFECT_PROTECT)
+         {
+@@ -7166,7 +7174,7 @@ static void Cmd_setmultihitcounter(void)
+     {
+         gMultiHitCounter = Random() & 3;
+         if (gMultiHitCounter > 1)
+-            gMultiHitCounter = (Random() & 3) + 2;
++            gMultiHitCounter = (Random() % 3) + 2;
+         else
+             gMultiHitCounter += 2;
+     }
+@@ -7337,7 +7345,7 @@ static void Cmd_forcerandomswitch(void)
+             #endif
+             monsCount = PARTY_SIZE;
+             minNeeded = 1;
+-            battler2PartyId = gBattlerPartyIndexes[gBattlerTarget]; // there is only one Pokémon out in single battles
++            battler2PartyId = gBattlerPartyIndexes[gBattlerTarget]; // there is only one Pok鑼卪on out in single battles
+             battler1PartyId = gBattlerPartyIndexes[gBattlerTarget];
+         }
+ 
+@@ -7838,7 +7846,7 @@ static void Cmd_setsubstitute(void)
+     }
+     else
+     {
+-        gBattleMoveDamage = gBattleMons[gBattlerAttacker].maxHP / 4; // one bit value will only work for Pokémon which max hp can go to 1020(which is more than possible in games)
++        gBattleMoveDamage = gBattleMons[gBattlerAttacker].maxHP / 4; // one bit value will only work for Pok鑼卪on which max hp can go to 1020(which is more than possible in games)
+         if (gBattleMoveDamage == 0)
+             gBattleMoveDamage = 1;
+ 
+@@ -8024,7 +8032,7 @@ static void Cmd_disablelastusedattack(void)
+         PREPARE_MOVE_BUFFER(gBattleTextBuff1, gBattleMons[gBattlerTarget].moves[i])
+ 
+         gDisableStructs[gBattlerTarget].disabledMove = gBattleMons[gBattlerTarget].moves[i];
+-        gDisableStructs[gBattlerTarget].disableTimer = (Random() & 3) + 2;
++        gDisableStructs[gBattlerTarget].disableTimer = (Random() % 3) + 2;
+         gDisableStructs[gBattlerTarget].disableTimerStartValue = gDisableStructs[gBattlerTarget].disableTimer; // used to save the random amount of turns?
+         gBattlescriptCurrInstr += 5;
+     }
+@@ -8350,7 +8358,7 @@ static void Cmd_tryspiteppreduce(void)
+ 
+         if (i != MAX_MON_MOVES && gBattleMons[gBattlerTarget].pp[i] > 1)
+         {
+-            s32 ppToDeduct = (Random() & 3) + 2;
++            s32 ppToDeduct = (Random() % 3) + 2;
+             if (gBattleMons[gBattlerTarget].pp[i] < ppToDeduct)
+                 ppToDeduct = gBattleMons[gBattlerTarget].pp[i];
+ 
+@@ -9235,7 +9243,7 @@ static void Cmd_tryswapitems(void)
+         {
+             gBattlescriptCurrInstr = T1_READ_PTR(gBattlescriptCurrInstr + 1);
+         }
+-        // can't swap if two Pokémon don't have an item
++        // can't swap if two Pok鑼卪on don't have an item
+         // or if either of them is an enigma berry or a mail
+         else if ((gBattleMons[gBattlerAttacker].item == ITEM_NONE && gBattleMons[gBattlerTarget].item == ITEM_NONE)
+                  || gBattleMons[gBattlerAttacker].item == ITEM_ENIGMA_BERRY
+diff --git a/src/battle_tv.c b/src/battle_tv.c
+index bf31f18f479597a5cc366fd2d18be2023b4517af..098a0b31fc041031ed8be9fd1acec6b8df0b4fde 100644
+--- a/src/battle_tv.c
++++ b/src/battle_tv.c
+@@ -12,7 +12,7 @@
+ 
+ // this file's functions
+ static bool8 IsNotSpecialBattleString(u16 stringId);
+-static void AddMovePoints(u8 caseId, u16 arg1, u8 arg2, u8 arg3);
++static void AddMovePoints(u8 caseId, u16 arg1, u8 arg2, u16 arg3);
+ static void TrySetBattleSeminarShow(void);
+ static void AddPointsOnFainting(bool8 targetFainted);
+ static void AddPointsBasedOnWeather(u16 weatherFlags, u16 move, u8 moveSlot);
+@@ -1010,8 +1010,8 @@ void BattleTv_SetDataBasedOnMove(u16 move, u16 weatherFlags, struct DisableStruc
+         tvPtr->side[atkSide ^ BIT_SIDE].explosion = TRUE;
+     }
+ 
+-    AddMovePoints(PTS_REFLECT,      gBattleMoves[move].type, gBattleMoves[move].power, 0);
+-    AddMovePoints(PTS_LIGHT_SCREEN, gBattleMoves[move].type, gBattleMoves[move].power, 0);
++    AddMovePoints(PTS_REFLECT,      gBattleMoves[move].type, gBattleMoves[move].power, move);
++    AddMovePoints(PTS_LIGHT_SCREEN, gBattleMoves[move].type, gBattleMoves[move].power, move);
+     AddMovePoints(PTS_WATER_SPORT,  gBattleMoves[move].type, 0,                        0);
+     AddMovePoints(PTS_MUD_SPORT,    gBattleMoves[move].type, 0,                        0);
+ }
+@@ -1143,7 +1143,7 @@ void TryPutLinkBattleTvShowOnAir(void)
+     }
+ }
+ 
+-static void AddMovePoints(u8 caseId, u16 arg1, u8 arg2, u8 arg3)
++static void AddMovePoints(u8 caseId, u16 arg1, u8 arg2, u16 arg3)
+ {
+     struct BattleTvMovePoints *movePoints = &gBattleStruct->tvMovePoints;
+     struct BattleTv *tvPtr = &gBattleStruct->tv;
+@@ -1246,7 +1246,7 @@ static void AddMovePoints(u8 caseId, u16 arg1, u8 arg2, u8 arg3)
+         break;
+     case PTS_REFLECT:
+         // If hit Reflect with damaging physical move
+-        if (IS_TYPE_PHYSICAL(type) && power != 0 && tvPtr->side[defSide].reflectMonId != 0)
++        if (IS_MOVE_PHYSICAL(arg3) && power != 0 && tvPtr->side[defSide].reflectMonId != 0)
+         {
+             u32 id = (tvPtr->side[defSide].reflectMonId - 1) * 4;
+             movePoints->points[defSide][id + tvPtr->side[defSide].reflectMoveSlot] += sPointsArray[caseId][0];
+@@ -1254,7 +1254,7 @@ static void AddMovePoints(u8 caseId, u16 arg1, u8 arg2, u8 arg3)
+         break;
+     case PTS_LIGHT_SCREEN:
+         // If hit Light Screen with damaging special move
+-        if (!IS_TYPE_PHYSICAL(type) && power != 0 && tvPtr->side[defSide].lightScreenMonId != 0)
++        if (IS_MOVE_SPECIAL(arg3) && power != 0 && tvPtr->side[defSide].lightScreenMonId != 0)
+         {
+             u32 id = (tvPtr->side[defSide].lightScreenMonId - 1) * 4;
+             movePoints->points[defSide][id + tvPtr->side[defSide].lightScreenMoveSlot] += sPointsArray[caseId][0];
+diff --git a/src/battle_util.c b/src/battle_util.c
+index ffe5f38743298202b73c481a63936d081a4e9c36..942ac512e182efffd3a43e44c19d763ee2a4080e 100644
+--- a/src/battle_util.c
++++ b/src/battle_util.c
+@@ -1550,7 +1550,7 @@ u8 DoBattlerEndTurnEffects(void)
+             case ENDTURN_BURN:  // burn
+                 if ((gBattleMons[gActiveBattler].status1 & STATUS1_BURN) && gBattleMons[gActiveBattler].hp != 0)
+                 {
+-                    gBattleMoveDamage = gBattleMons[gActiveBattler].maxHP / 8;
++                    gBattleMoveDamage = gBattleMons[gActiveBattler].maxHP / 16;
+                     if (gBattleMoveDamage == 0)
+                         gBattleMoveDamage = 1;
+                     BattleScriptExecute(BattleScript_BurnTurnDmg);
+@@ -1562,7 +1562,7 @@ u8 DoBattlerEndTurnEffects(void)
+                 if ((gBattleMons[gActiveBattler].status2 & STATUS2_NIGHTMARE) && gBattleMons[gActiveBattler].hp != 0)
+                 {
+                     // R/S does not perform this sleep check, which causes the nightmare effect to
+-                    // persist even after the affected Pokémon has been awakened by Shed Skin.
++                    // persist even after the affected Pok鑼卪on has been awakened by Shed Skin.
+                     if (gBattleMons[gActiveBattler].status1 & STATUS1_SLEEP)
+                     {
+                         gBattleMoveDamage = gBattleMons[gActiveBattler].maxHP / 4;
+@@ -1642,7 +1642,7 @@ u8 DoBattlerEndTurnEffects(void)
+                     }
+                     if (gBattlerAttacker != gBattlersCount)
+                     {
+-                        effect = 2;  // a Pokémon was awaken
++                        effect = 2;  // a Pok鑼卪on was awaken
+                         break;
+                     }
+                     else
+@@ -1702,7 +1702,7 @@ u8 DoBattlerEndTurnEffects(void)
+                         if (gDisableStructs[gActiveBattler].disabledMove == gBattleMons[gActiveBattler].moves[i])
+                             break;
+                     }
+-                    if (i == MAX_MON_MOVES)  // Pokémon does not have the disabled move anymore
++                    if (i == MAX_MON_MOVES)  // Pok鑼卪on does not have the disabled move anymore
+                     {
+                         gDisableStructs[gActiveBattler].disabledMove = MOVE_NONE;
+                         gDisableStructs[gActiveBattler].disableTimer = 0;
+@@ -1719,7 +1719,7 @@ u8 DoBattlerEndTurnEffects(void)
+             case ENDTURN_ENCORE:  // encore
+                 if (gDisableStructs[gActiveBattler].encoreTimer != 0)
+                 {
+-                    if (gBattleMons[gActiveBattler].moves[gDisableStructs[gActiveBattler].encoredMovePos] != gDisableStructs[gActiveBattler].encoredMove)  // Pokémon does not have the encored move anymore
++                    if (gBattleMons[gActiveBattler].moves[gDisableStructs[gActiveBattler].encoredMovePos] != gDisableStructs[gActiveBattler].encoredMove)  // Pok鑼卪on does not have the encored move anymore
+                     {
+                         gDisableStructs[gActiveBattler].encoredMove = MOVE_NONE;
+                         gDisableStructs[gActiveBattler].encoreTimer = 0;
+@@ -1759,7 +1759,7 @@ u8 DoBattlerEndTurnEffects(void)
+                      && gBattleMons[gActiveBattler].ability != ABILITY_INSOMNIA && !UproarWakeUpCheck(gActiveBattler))
+                     {
+                         CancelMultiTurnMoves(gActiveBattler);
+-                        gBattleMons[gActiveBattler].status1 |= STATUS1_SLEEP_TURN((Random() & 3) + 2); // 2-5 turns of sleep
++                        gBattleMons[gActiveBattler].status1 |= STATUS1_SLEEP_TURN((Random() % 3) + 2); // 1-3 turns
+                         BtlController_EmitSetMonData(B_COMM_TO_CONTROLLER, REQUEST_STATUS_BATTLE, 0, 4, &gBattleMons[gActiveBattler].status1);
+                         MarkBattlerForControllerExec(gActiveBattler);
+                         gEffectBattler = gActiveBattler;
+@@ -2159,7 +2159,7 @@ u8 AtkCanceller_UnableToUseMove(void)
+                 gBattleMons[gBattlerAttacker].status2 -= STATUS2_CONFUSION_TURN(1);
+                 if (gBattleMons[gBattlerAttacker].status2 & STATUS2_CONFUSION)
+                 {
+-                    if (Random() & 1)
++                    if (Random() % 3 != 0)
+                     {
+                         // The MULTISTRING_CHOOSER is used here as a bool to signal
+                         // to BattleScript_MoveUsedIsConfused whether or not damage was taken
+@@ -2497,7 +2497,8 @@ u8 AbilityBattleEffects(u8 caseID, u8 battler, u8 ability, u8 special, u16 moveA
+                     case WEATHER_DOWNPOUR:
+                         if (!(gBattleWeather & B_WEATHER_RAIN))
+                         {
+-                            gBattleWeather = (B_WEATHER_RAIN_TEMPORARY | B_WEATHER_RAIN_PERMANENT);
++                            gBattleWeather = B_WEATHER_RAIN_TEMPORARY;
++                            gWishFutureKnock.weatherDuration = 5;
+                             gBattleScripting.animArg1 = B_ANIM_RAIN_CONTINUES;
+                             gBattleScripting.battler = battler;
+                             effect++;
+@@ -2506,7 +2507,8 @@ u8 AbilityBattleEffects(u8 caseID, u8 battler, u8 ability, u8 special, u16 moveA
+                     case WEATHER_SANDSTORM:
+                         if (!(gBattleWeather & B_WEATHER_SANDSTORM))
+                         {
+-                            gBattleWeather = B_WEATHER_SANDSTORM;
++                            gBattleWeather = B_WEATHER_SANDSTORM_TEMPORARY;
++                            gWishFutureKnock.weatherDuration = 5;
+                             gBattleScripting.animArg1 = B_ANIM_SANDSTORM_CONTINUES;
+                             gBattleScripting.battler = battler;
+                             effect++;
+@@ -2515,7 +2517,8 @@ u8 AbilityBattleEffects(u8 caseID, u8 battler, u8 ability, u8 special, u16 moveA
+                     case WEATHER_DROUGHT:
+                         if (!(gBattleWeather & B_WEATHER_SUN))
+                         {
+-                            gBattleWeather = B_WEATHER_SUN;
++                            gBattleWeather = B_WEATHER_SUN_TEMPORARY;
++                            gWishFutureKnock.weatherDuration = 5;
+                             gBattleScripting.animArg1 = B_ANIM_SUN_CONTINUES;
+                             gBattleScripting.battler = battler;
+                             effect++;
+@@ -2532,7 +2535,8 @@ u8 AbilityBattleEffects(u8 caseID, u8 battler, u8 ability, u8 special, u16 moveA
+             case ABILITY_DRIZZLE:
+                 if (!(gBattleWeather & B_WEATHER_RAIN_PERMANENT))
+                 {
+-                    gBattleWeather = (B_WEATHER_RAIN_PERMANENT | B_WEATHER_RAIN_TEMPORARY);
++                    gBattleWeather = B_WEATHER_RAIN_TEMPORARY;
++                    gWishFutureKnock.weatherDuration = 5;
+                     BattleScriptPushCursorAndCallback(BattleScript_DrizzleActivates);
+                     gBattleScripting.battler = battler;
+                     effect++;
+@@ -2541,7 +2545,8 @@ u8 AbilityBattleEffects(u8 caseID, u8 battler, u8 ability, u8 special, u16 moveA
+             case ABILITY_SAND_STREAM:
+                 if (!(gBattleWeather & B_WEATHER_SANDSTORM_PERMANENT))
+                 {
+-                    gBattleWeather = B_WEATHER_SANDSTORM;
++                    gBattleWeather = B_WEATHER_SANDSTORM_TEMPORARY;
++                    gWishFutureKnock.weatherDuration = 5;
+                     BattleScriptPushCursorAndCallback(BattleScript_SandstreamActivates);
+                     gBattleScripting.battler = battler;
+                     effect++;
+@@ -2550,7 +2555,8 @@ u8 AbilityBattleEffects(u8 caseID, u8 battler, u8 ability, u8 special, u16 moveA
+             case ABILITY_DROUGHT:
+                 if (!(gBattleWeather & B_WEATHER_SUN_PERMANENT))
+                 {
+-                    gBattleWeather = B_WEATHER_SUN;
++                    gBattleWeather = B_WEATHER_SUN_TEMPORARY;
++                    gWishFutureKnock.weatherDuration = 5;
+                     BattleScriptPushCursorAndCallback(BattleScript_DroughtActivates);
+                     gBattleScripting.battler = battler;
+                     effect++;
+@@ -3020,7 +3026,7 @@ u8 AbilityBattleEffects(u8 caseID, u8 battler, u8 ability, u8 special, u16 moveA
+                 if (gBattleMons[i].ability == ABILITY_TRACE && (gStatuses3[i] & STATUS3_TRACE))
+                 {
+                     u8 target2;
+-                    side = BATTLE_OPPOSITE(GetBattlerPosition(i)) & BIT_SIDE; // side of the opposing Pokémon
++                    side = BATTLE_OPPOSITE(GetBattlerPosition(i)) & BIT_SIDE; // side of the opposing Pok鑼卪on
+                     target1 = GetBattlerAtPosition(side);
+                     target2 = GetBattlerAtPosition(side + BIT_FLANK);
+                     if (gBattleTypeFlags & BATTLE_TYPE_DOUBLE)
+diff --git a/src/cable_club.c b/src/cable_club.c
+index 5305326589d3da4fa043012a2c61ff753f877459..47f58134b07600b669cd7d461d2c48b5c445de30 100644
+--- a/src/cable_club.c
++++ b/src/cable_club.c
+@@ -1,3 +1,5 @@
++#include <stdlib.h>
++#include "port_link.h"
+ #include "global.h"
+ #include "main.h"
+ #include "battle.h"
+@@ -34,6 +36,7 @@
+ #include "constants/cable_club.h"
+ #include "constants/songs.h"
+ #include "constants/trainers.h"
++#include "constants/vars.h"
+ 
+ static const struct WindowTemplate sWindowTemplate_LinkPlayerCount = {
+     .bg = 0,
+@@ -205,16 +208,51 @@ static void UNUSED Task_DelayedBlockRequest(u8 taskId)
+     }
+ }
+ 
++#ifdef PORT_LINK_TRANSPORT
++static bool sPortTrainerCardSent;
++static u16 sPortTrainerCardRetryTimer;
++static u32 sPortTrainerCardRetries;
++#endif
++
++static void EnsureLinkupPartyOrder(void)
++{
++    u32 i;
++
++    /* Normal two-player link battles use the whole party, so the trainer
++     * card must not index gPlayerParty[-1] when no multi-battle selection has
++     * filled gSelectedOrderFromParty yet. Keep intentional selections intact. */
++    for (i = 0; i < ARRAY_COUNT(gSelectedOrderFromParty); i++)
++    {
++        if (gSelectedOrderFromParty[i] == 0 || gSelectedOrderFromParty[i] > PARTY_SIZE)
++            gSelectedOrderFromParty[i] = i + 1;
++    }
++}
++
+ static void Task_LinkupStart(u8 taskId)
+ {
+     s16 *data = gTasks[taskId].data;
+ 
+     if (data[0] == 0)
+     {
++        EnsureLinkupPartyOrder();
++#ifdef PORT_LINK_TRANSPORT
++        /* Each new linkup must send the follower's trainer card again; the
++         * transport connection itself is reused across Cable Club sessions. */
++        sPortTrainerCardSent = FALSE;
++        sPortTrainerCardRetryTimer = 0;
++        sPortTrainerCardRetries = 0;
++#endif
+         OpenLinkTimed();
+         ResetLinkPlayerCount();
+         ResetLinkPlayers();
+         tWindowId = AddWindow(&sWindowTemplate_LinkPlayerCount);
++#ifdef PORT_LINK_TRANSPORT
++        /* Start a clean linkup: leftover blocks from the previous session
++         * would otherwise keep the peer's receive slot occupied and delay the
++         * link-type handshake frames. */
++        ResetBlockReceivedFlags();
++        PortLink_BeginLinkup(gLinkType);
++#endif
+     }
+     else if (data[0] > 9)
+     {
+@@ -232,13 +270,27 @@ static void Task_LinkupAwaitConnection(u8 taskId)
+      || playerCount < 2)
+         return;
+ 
++#ifdef PORT_LINK_TRANSPORT
++    /* The port skips the interactive confirmation prompts below. Once both
++     * sides are connected, the master still needs to advance the link-layer
++     * handshake so it sends MASTER_HANDSHAKE instead of the slave word. */
++    CheckShouldAdvanceLinkState();
++#endif
++
+     SetSuppressLinkErrorMessage(TRUE);
+     gTasks[taskId].data[3] = 0;
+     if (IsLinkMaster() == TRUE)
+     {
++#ifdef PORT_LINK_TRANSPORT
++        /* Custom protocol: skip the interactive confirm prompts and go
++         * straight to the linkup data exchange, mirroring the slave path. */
++        SaveLinkPlayers(playerCount);
++        gTasks[taskId].func = Task_LinkupConfirm;
++#else
+         PlaySE(SE_PIN);
+         ShowFieldAutoScrollMessage(gText_ConfirmLinkWhenPlayersReady);
+         gTasks[taskId].func = Task_LinkupConfirmWhenReady;
++#endif
+     }
+     else
+     {
+@@ -320,6 +372,16 @@ static void Task_LinkupConfirm(u8 taskId)
+     u8 minPlayers = gTasks[taskId].tMinPlayers;
+     u8 maxPlayers = gTasks[taskId].tMaxPlayers;
+ 
++#ifdef PORT_LINK_TRANSPORT
++    CheckShouldAdvanceLinkState();
++    /* The transport reports a connected peer at boot, so the normal GBA
++     * "wait until the second player arrives" protection is gone. Keep the
++     * master's linkup error timer from firing while the other game has not
++     * entered Cable Club yet; the bot/legacy synthetic path keeps its timer. */
++    if (!PortLink_PeerIsSynthetic() && !PortLink_PeerLinkupReady())
++        gTasks[taskId].tTimer = 0;
++#endif
++
+     if (CheckLinkErrored(taskId) == TRUE
+      || TryLinkTimeout(taskId) == TRUE)
+         return;
+@@ -344,6 +406,10 @@ static void Task_LinkupExchangeDataWithLeader(u8 taskId)
+     minPlayers = gTasks[taskId].tMinPlayers;
+     maxPlayers = gTasks[taskId].tMaxPlayers;
+ 
++#ifdef PORT_LINK_TRANSPORT
++    CheckShouldAdvanceLinkState();
++#endif
++
+     if (CheckLinkCanceledBeforeConnection(taskId) == TRUE
+      || CheckLinkErrored(taskId) == TRUE)
+         return;
+@@ -470,6 +536,12 @@ static void FinishLinkup(u16 *linkupStatus, u32 taskId)
+ {
+     struct TrainerCard *trainerCards = gTrainerCards;
+ 
++#ifdef PORT_LINK_TRANSPORT
++    /* Both sides have already exchanged trainer cards, so the linkup mode
++     * handshake is finished. Keep the transport connection itself open. */
++    PortLink_EndLinkup();
++#endif
++
+     if (*linkupStatus == LINKUP_SUCCESS)
+     {
+         if (gLinkType == LINKTYPE_BATTLE_TOWER_50 || gLinkType == LINKTYPE_BATTLE_TOWER_OPEN)
+@@ -508,6 +580,45 @@ static void FinishLinkup(u16 *linkupStatus, u32 taskId)
+ static void Task_LinkupAwaitTrainerCardData(u8 taskId)
+ {
+     u8 index;
++#ifdef PORT_LINK_TRANSPORT
++    {
++        u8 status = GetBlockReceivedStatus();
++
++        if (!sPortTrainerCardSent)
++        {
++            sPortTrainerCardSent = TRUE;
++            /* The leader already sends its card via SendBlockRequest in
++             * Task_LinkupCheckStatusAfterConfirm; only the follower sends its
++             * own card here. */
++            if (GetMultiplayerId() != 0)
++                SendBlock(0, gBlockSendBuffer, 100);
++        }
++        else if (status != GetSavedLinkPlayerCountAsBitFlags())
++        {
++            /* A single lost UART block used to stall the whole linkup
++             * silently. Resend our trainer card periodically while we are
++             * still waiting for the peer's copy. */
++            if (++sPortTrainerCardRetryTimer >= 30)
++            {
++                sPortTrainerCardRetryTimer = 0;
++                if (GetMultiplayerId() != 0)
++                {
++                    sPortTrainerCardRetries++;
++                    printf("[LINKUP] trainer card resend #%lu status=%u flags=%u\n",
++                           (unsigned long)sPortTrainerCardRetries,
++                           (unsigned)status,
++                           (unsigned)GetSavedLinkPlayerCountAsBitFlags());
++                    fflush(stdout);
++                    SendBlock(0, gBlockSendBuffer, 100);
++                }
++            }
++        }
++        else
++        {
++            sPortTrainerCardRetryTimer = 0;
++        }
++    }
++#endif
+ 
+     if (CheckLinkErrored(taskId) == TRUE)
+         return;
+@@ -522,11 +633,19 @@ static void Task_LinkupAwaitTrainerCardData(u8 taskId)
+ 
+     SetSuppressLinkErrorMessage(FALSE);
+     ResetBlockReceivedFlags();
++#ifdef PORT_LINK_TRANSPORT
++    printf("[LINKUP] trainer card exchange complete retries=%lu\n",
++           (unsigned long)sPortTrainerCardRetries);
++    fflush(stdout);
++#endif
+     FinishLinkup(&gSpecialVar_Result, taskId);
+ }
+ 
+ static void Task_StopLinkup(u8 taskId)
+ {
++#ifdef PORT_LINK_TRANSPORT
++    PortLink_EndLinkup();
++#endif
+     if (!gReceivedRemoteLinkPlayers)
+     {
+         ClearLinkPlayerCountWindow(gTasks[taskId].tWindowId);
+@@ -538,6 +657,9 @@ static void Task_StopLinkup(u8 taskId)
+ 
+ static void Task_LinkupFailed(u8 taskId)
+ {
++#ifdef PORT_LINK_TRANSPORT
++    PortLink_EndLinkup();
++#endif
+     gSpecialVar_Result = LINKUP_FAILED;
+     ClearLinkPlayerCountWindow(gTasks[taskId].tWindowId);
+     StopFieldMessage();
+@@ -548,6 +670,9 @@ static void Task_LinkupFailed(u8 taskId)
+ 
+ static void Task_LinkupConnectionError(u8 taskId)
+ {
++#ifdef PORT_LINK_TRANSPORT
++    PortLink_EndLinkup();
++#endif
+     gSpecialVar_Result = LINKUP_CONNECTION_ERROR;
+     ClearLinkPlayerCountWindow(gTasks[taskId].tWindowId);
+     RemoveWindow(gTasks[taskId].tWindowId);
+@@ -1050,7 +1175,24 @@ static void Task_EnterCableClubSeat(u8 taskId)
+         task->tState = 1;
+         break;
+     case 1:
++#ifdef PORT_LINK_DEBUG_SEAT
++#endif
++#ifdef PORT_LINK_TRANSPORT
++        if (getenv("POKE_LINK_DEBUG") != NULL)
++        {
++            static u32 sSeatDbg;
++            if ((sSeatDbg++ & 0x1F) == 0)
++            {
++                printf("[SEAT] hidden=%d ready=%d state=%d\n",
++                       IsFieldMessageBoxHidden(), PortLink_TransportReady(),
++                       task->tState);
++                fflush(stdout);
++            }
++        }
++        if (IsFieldMessageBoxHidden() || PortLink_TransportReady())
++#else
+         if (IsFieldMessageBoxHidden())
++#endif
+         {
+             SetInCableClubSeat();
+             SetLocalLinkPlayerId(gSpecialVar_0x8005);
+@@ -1094,6 +1236,21 @@ void CreateTask_EnterCableClubSeat(TaskFunc followupFunc)
+ static void Task_StartWiredTrade(u8 taskId)
+ {
+     struct Task *task = &gTasks[taskId];
++#ifdef PORT_LINK_TRANSPORT
++    {
++        static u8 sLastStartState;
++
++        if (task->tState != sLastStartState)
++        {
++            sLastStartState = task->tState;
++            printf("[TRADE_START] state=%u fade=%d rcv=%d flags=%u id=%u\n",
++                   (unsigned)task->tState, (int)gPaletteFade.active,
++                   (int)gReceivedRemoteLinkPlayers,
++                   (unsigned)GetBlockReceivedStatus(), (unsigned)GetMultiplayerId());
++            fflush(stdout);
++        }
++    }
++#endif
+ 
+     switch (task->tState)
+     {
+@@ -1328,3 +1485,33 @@ void TrySetBattleTowerLinkType(void)
+ }
+ 
+ #undef tState
++
++void CableClub_BotStartBattleLinkup(void)
++{
++    gSpecialVar_0x8004 = USING_SINGLE_BATTLE;
++    gSpecialVar_Result = LINKUP_ONGOING;
++    TryBattleLinkup();
++}
++
++bool32 CableClub_BotLinkupSucceeded(void)
++{
++    if (gSpecialVar_Result != LINKUP_SUCCESS)
++        return FALSE;
++
++    return FindTaskIdByFunc(Task_LinkupAwaitTrainerCardData) == TASK_NONE;
++}
++
++bool32 CableClub_BotLinkupFailed(void)
++{
++    return gSpecialVar_Result != LINKUP_ONGOING && gSpecialVar_Result != LINKUP_SUCCESS;
++}
++
++void CableClub_BotStartWiredBattle(void)
++{
++    gSpecialVar_0x8004 = USING_SINGLE_BATTLE;
++    VarSet(VAR_CABLE_CLUB_STATE, USING_SINGLE_BATTLE);
++    HealPlayerParty();
++    SavePlayerParty();
++    LoadPlayerBag();
++    CreateTask(Task_StartWiredCableClubBattle, 80);
++}
+diff --git a/src/evolution_scene.c b/src/evolution_scene.c
+index 97f0dd08a82a2adaf5aa0b23e7fb6acd5bba74a3..ffd95ff354201d37d2c85793a1c42cfb11c822e5 100644
+--- a/src/evolution_scene.c
++++ b/src/evolution_scene.c
+@@ -29,6 +29,9 @@
+ #include "trig.h"
+ #include "trade.h"
+ #include "util.h"
++#if defined(PLATFORM_ESP32) || defined(PORT_SOUND_SD)
++#include "port_sound.h"
++#endif
+ #include "constants/battle_string_ids.h"
+ #include "constants/songs.h"
+ #include "constants/rgb.h"
+@@ -1089,6 +1092,28 @@ static void Task_TradeEvolutionScene(u8 taskId)
+ {
+     u32 var = 0;
+     struct Pokemon *mon = &gPlayerParty[gTasks[taskId].tPartyId];
++#ifdef PORT_LINK_TRANSPORT
++    {
++        static u8 sLastState = 0xFF;
++        static u8 sTicks;
++        u16 gfxActive = 0;
++
++        if (sEvoGraphicsTaskId < NUM_TASKS)
++            gfxActive = gTasks[sEvoGraphicsTaskId].isActive;
++        if (gTasks[taskId].tState != sLastState || ++sTicks >= 60)
++        {
++            sLastState = gTasks[taskId].tState;
++            sTicks = 0;
++            printf("[EVO] state=%u text=%d se=%d cry=%d fan=%d fade=%d gfx=%u delay=%u\n",
++                   (unsigned)gTasks[taskId].tState, (int)IsTextPrinterActive(0),
++                   (int)IsSEPlaying(), (int)IsCryPlaying(),
++                   (int)IsFanfareTaskInactive(), (int)gPaletteFade.active,
++                   (unsigned)gfxActive,
++                   sEvoStructPtr != NULL ? (unsigned)sEvoStructPtr->delayTimer : 0);
++            fflush(stdout);
++        }
++    }
++#endif
+ 
+     switch (gTasks[taskId].tState)
+     {
+@@ -1172,7 +1197,15 @@ static void Task_TradeEvolutionScene(u8 taskId)
+         }
+         break;
+     case T_EVOSTATE_EVO_MON_ANIM:
++#if defined(PLATFORM_ESP32) || defined(PORT_SOUND_SD)
++        /* When no sound bank is loaded, PlaySE(SE_EXP) cannot make
++         * IsSEPlaying() true; waiting for it would leave the trade evolution
++         * stuck on the "is evolving" screen forever. Continue immediately
++         * when the sound bank is unavailable. */
++        if (IsSEPlaying() || !PortSound_IsReady())
++#else
+         if (IsSEPlaying())
++#endif
+         {
+             // Restore bg, do mon anim/cry
+             Free(sBgAnimPal);
+diff --git a/src/fonts.c b/src/fonts.c
+index 4b591a08d7b93275de0dcf04eba9bdbb5356b9e2..43316de1b9ca857f9bc35896a8fd6aeff1fdbdb2 100644
+--- a/src/fonts.c
++++ b/src/fonts.c
+@@ -1,4 +1,7 @@
+ #include "global.h"
++#include "port_attr.h"
++#include "port_resources.h"
++#include <string.h>
+ 
+ ALIGNED(4) const u16 gFontSmallNarrowLatinGlyphs[] = INCBIN_U16("graphics/fonts/small_narrow.latfont");
+ ALIGNED(4) const u8 gFontSmallNarrowLatinGlyphWidths[] = {
+@@ -145,7 +148,18 @@ ALIGNED(4) const u8 gFontShortLatinGlyphWidths[] = {
+ };
+ 
+ ALIGNED(4) const u16 gFontNormalLatinGlyphs[] = INCBIN_U16("graphics/fonts/normal.latfont");
+-ALIGNED(4) const u16 gFontChineseGlyphs[] = INCBIN_U16("graphics/fonts/chinese.latfont");
++ALIGNED(4) PORT_BSS_ATTR u16 gFontChineseGlyphs[87040];
++
++void LoadChineseFontFromResources(void)
++{
++    u32 size = 0;
++
++    // File-backed packs (PC) return NULL from Get and only report the size, so
++    // always read through the resource API instead of using the returned pointer.
++    PortResources_Get("graphics/fonts/chinese.png", ".latfont", &size);
++    if (size != 0 && size <= sizeof(gFontChineseGlyphs))
++        PortResources_Read("graphics/fonts/chinese.png", ".latfont", gFontChineseGlyphs, sizeof(gFontChineseGlyphs));
++}
+ ALIGNED(4) const u8 gFontNormalLatinGlyphWidths[] = {
+     3,  6,  6,  6,  6,  6,  6,  6,  6,  6,  3,  6,  6,  6,  6,  6,
+     8,  6,  6,  6,  6,  6,  6,  6,  3,  6,  6,  6,  6,  6,  6,  3,
+diff --git a/src/intro.c b/src/intro.c
+index 3c59b8735c2b43d066eb2e1bfaf7eaddd26e7c0a..604e0fe73902b2ddd2c5056778e2bfe6deaa0c2b 100644
+--- a/src/intro.c
++++ b/src/intro.c
+@@ -26,6 +26,12 @@
+ #include "constants/rgb.h"
+ #include "constants/battle_anim.h"
+ 
++#if defined(PLATFORM_WIN32) || defined(PLATFORM_SDL2)
++#include <stdio.h>
++#include "battle_bot.h"
++#include "overworld.h"
++#endif
++
+ /*
+     The intro is grouped into the following scenes
+     Scene 0. Copyright screen
+@@ -1069,6 +1075,24 @@ static void SerialCB_CopyrightScreen(void)
+     GameCubeMultiBoot_HandleSerialInterrupt(&gMultibootProgramStruct);
+ }
+ 
++#if defined(PLATFORM_WIN32) || defined(PLATFORM_SDL2)
++static void CB2_BattleBotContinueSave(void)
++{
++    if (gSaveFileStatus == SAVE_STATUS_OK)
++    {
++        printf("[BOT] save loaded; continuing to overworld\n");
++        fflush(stdout);
++        CB2_ContinueSavedGame();
++    }
++    else
++    {
++        printf("[BOT] no valid save; opening title screen\n");
++        fflush(stdout);
++        SetMainCallback2(CB2_InitTitleScreen);
++    }
++}
++#endif
++
+ static u8 SetUpCopyrightScreen(void)
+ {
+     switch (gMain.state)
+@@ -1118,8 +1142,17 @@ static u8 SetUpCopyrightScreen(void)
+     case COPYRIGHT_START_INTRO:
+         if (UpdatePaletteFade())
+             break;
++#if defined(PLATFORM_WIN32) || defined(PLATFORM_SDL2)
++        if (BattleBot_IsEnabled())
++        {
++            SetMainCallback2(CB2_BattleBotContinueSave);
++        }
++        else
++#endif
++        {
+         CreateTask(Task_Scene1_Load, 0);
+         SetMainCallback2(MainCB2_Intro);
++        }
+         if (gMultibootProgramStruct.gcmb_field_2 != 0)
+         {
+             if (gMultibootProgramStruct.gcmb_field_2 == 2)
+diff --git a/src/link.c b/src/link.c
+index 4703ed0f87cab9d8cb3de909c0751e25040540e5..8d37ca912a1359e0e21cd239cf0fb311b83502dd 100644
+--- a/src/link.c
++++ b/src/link.c
+@@ -1,3 +1,5 @@
++#include <stdlib.h>
++
+ #include "global.h"
+ #include "m4a.h"
+ #include "malloc.h"
+@@ -23,10 +25,14 @@
+ #include "sound.h"
+ #include "trade.h"
+ #include "battle.h"
+-#include "link.h"
++
++#ifdef PORT_LINK_TRANSPORT
++#include "port_link.h"
++#endif
+ #include "link_rfu.h"
+ #include "constants/rgb.h"
+ #include "constants/trade.h"
++#include "trade_debug.h"
+ 
+ // Window IDs for the link error screens
+ enum {
+@@ -371,6 +377,14 @@ void OpenLink(void)
+ {
+     int i;
+ 
++#ifdef PORT_LINK_TRANSPORT
++    if (sLinkOpen && gLink.state == LINK_STATE_CONN_ESTABLISHED && PortLink_TransportReady())
++    {
++        gReceivedRemoteLinkPlayers = TRUE;
++        return;
++    }
++#endif
++
+     if (!gWirelessCommType)
+     {
+         ResetSerial();
+@@ -825,6 +839,66 @@ u8 GetLinkPlayerDataExchangeStatusTimed(int minPlayers, int maxPlayers)
+     u8 numPlayers;
+     u32 linkType1;
+     u32 linkType2;
++#ifdef PORT_LINK_TRANSPORT
++    static u16 sPortCapsWaitFrames;
++#endif
++
++#ifdef PORT_LINK_TRANSPORT
++    /* Two game instances exchange the real link type for this linkup over the
++     * control channel. A real game peer may enter Cable Club much later, so
++     * wait for its capabilities as long as it takes instead of falling back
++     * after a few seconds and validating against the synthetic AD partner.
++     * Only the synthetic trade_bot peer (HELLO serial 0) keeps the old path. */
++    if (!PortLink_PeerCapabilitiesKnown())
++    {
++        if (PortLink_PeerIsSynthetic())
++        {
++            if (sPortCapsWaitFrames < 180)
++            {
++                sPortCapsWaitFrames++;
++                sPlayerDataExchangeStatus = EXCHANGE_TIMED_OUT;
++                return sPlayerDataExchangeStatus;
++            }
++        }
++        else
++        {
++#if TRADE_DEBUG_LOG
++            static u16 sWaitCapsLogFrames;
++            if ((sWaitCapsLogFrames++ % 120) == 0)
++                TDBG("LINKUP wait peer caps");
++#endif
++            sPlayerDataExchangeStatus = EXCHANGE_TIMED_OUT;
++            return sPlayerDataExchangeStatus;
++        }
++    }
++    if (PortLink_LinkupSyncActive())
++    {
++        u32 peerLinkType = 0;
++        bool peerReady = FALSE;
++        bool timedOut = FALSE;
++        u8 localId = GetMultiplayerId();
++        u8 peerId = localId ^ 1;
++
++        gLinkPlayers[localId].linkType = gLinkType;
++        PortLink_GetLinkupInfo(&peerLinkType, &peerReady, &timedOut);
++        if (timedOut)
++        {
++            sPlayerDataExchangeStatus = EXCHANGE_PARTNER_NOT_READY;
++            return sPlayerDataExchangeStatus;
++        }
++        if (!peerReady)
++        {
++#if TRADE_DEBUG_LOG
++            static u16 sWaitPeerLogFrames;
++            if ((sWaitPeerLogFrames++ % 120) == 0)
++                TDBG("LINKUP wait peer ready");
++#endif
++            sPlayerDataExchangeStatus = EXCHANGE_TIMED_OUT;
++            return sPlayerDataExchangeStatus;
++        }
++        gLinkPlayers[peerId].linkType = peerLinkType;
++    }
++#endif
+ 
+     count = 0;
+     if (gReceivedRemoteLinkPlayers == TRUE)
+@@ -923,12 +997,102 @@ u32 GetLinkPlayerTrainerId(u8 who)
+     return gLinkPlayers[who].trainerId;
+ }
+ 
++#ifdef PORT_LINK_TRANSPORT
++static bool sPortPartnerReady;
++static bool sPortPeerLinkPlayerValid;
++static bool sPortCapsAdvertised;
++static struct LinkPlayer sPortPeerLinkPlayer;
++static u16 sPortLastPeerCaps;
++static u16 sPortInfoTimer;
++static u32 sPortLastSentLinkType;
++
++static void PortResetLinkSession(void)
++{
++    sPortPeerLinkPlayerValid = FALSE;
++    sPortCapsAdvertised = FALSE;
++    sPortPeerLinkPlayer = (struct LinkPlayer){};
++    sPortLastPeerCaps = 0;
++    sPortInfoTimer = 0;
++    sPortLastSentLinkType = 0xFFFFFFFF;
++}
++
++/* Store a real LinkPlayer received over the control channel and make it the
++ * visible peer identity. This replaces the synthetic "AD" bot partner for
++ * game-to-game links, so names, trainer IDs, versions and link types used by
++ * link battles are the peer's own values. */
++static void PortApplyPeerLinkPlayer(const struct LinkPlayer *player, u8 peerId)
++{
++    gLinkPlayers[peerId] = *player;
++    gLinkPlayers[peerId].id = peerId;
++    ConvertLinkPlayerName(&gLinkPlayers[peerId]);
++    if (gSavedLinkPlayerCount > peerId)
++        sSavedLinkPlayers[peerId] = gLinkPlayers[peerId];
++}
++
++/* Fill both link-player slots for the persistent transport connection: the
++ * real local player from the save and either the real peer (once its
++ * LinkPlayer arrived) or the synthetic partner used by the bot protocol. */
++static void PortInitSyntheticLinkPlayers(void)
++{
++    u8 portLocalId = GetMultiplayerId();
++    u8 portPeerId = portLocalId ^ 1;
++    int i;
++
++    InitLocalLinkPlayer();
++    gLinkPlayers[portLocalId] = gLocalLinkPlayer;
++    gLinkPlayers[portLocalId].id = portLocalId;
++    gLinkPlayers[portLocalId].linkType = gLinkType;
++
++    if (sPortPeerLinkPlayerValid)
++    {
++        PortApplyPeerLinkPlayer(&sPortPeerLinkPlayer, portPeerId);
++    }
++    else
++    {
++        gLinkPlayers[portPeerId] = (struct LinkPlayer){};
++        gLinkPlayers[portPeerId].version = VERSION_EMERALD;
++        gLinkPlayers[portPeerId].language = LANGUAGE_ENGLISH;
++        gLinkPlayers[portPeerId].trainerId = PORT_BOT_TRAINER_ID;
++        gLinkPlayers[portPeerId].id = portPeerId;
++        gLinkPlayers[portPeerId].gender = 0;
++        gLinkPlayers[portPeerId].progressFlags = gLinkPlayers[portLocalId].progressFlags;
++        gLinkPlayers[portPeerId].progressFlagsCopy = gLinkPlayers[portLocalId].progressFlagsCopy;
++        gLinkPlayers[portPeerId].linkType = gLinkType;
++        for (i = 0; i < PLAYER_NAME_LENGTH + 1; i++)
++            gLinkPlayers[portPeerId].name[i] = EOS;
++        gLinkPlayers[portPeerId].name[0] = 0xBB; /* "A" in emerald charset */
++        gLinkPlayers[portPeerId].name[1] = 0xBE; /* "D" */
++        gLinkPlayers[portPeerId].name[2] = EOS;
++    }
++    gRemoteLinkPlayersNotReceived[portPeerId] = FALSE;
++    gRemoteLinkPlayersNotReceived[portLocalId] = FALSE;
++    HandleReceiveRemoteLinkPlayer(portPeerId);
++}
++#endif
++
+ void ResetLinkPlayers(void)
+ {
+     int i;
+ 
+     for (i = 0; i <= MAX_LINK_PLAYERS; i++)
+         gLinkPlayers[i] = (struct LinkPlayer){};
++#ifdef PORT_LINK_TRANSPORT
++    /* The transport connection survives link resets. Leaving a link room
++     * reinitializes the link and immediately compares gLinkPlayers with the
++     * saved link players; if the synthetic pair is not restored right here,
++     * that comparison fails and the communication error screen appears after
++     * a trade. */
++    if (gLink.state == LINK_STATE_CONN_ESTABLISHED && PortLink_TransportReady())
++    {
++        PortInitSyntheticLinkPlayers();
++        sPortPartnerReady = TRUE;
++    }
++    else
++    {
++        sPortPartnerReady = FALSE;
++        PortResetLinkSession();
++    }
++#endif
+ }
+ 
+ static void ResetBlockSend(void)
+@@ -941,6 +1105,27 @@ static void ResetBlockSend(void)
+ 
+ static bool32 InitBlockSend(const void *src, size_t size)
+ {
++#ifdef PORT_LINK_TRANSPORT
++    if (getenv("POKE_LINK_DEBUG") != NULL)
++    {
++        printf("[BLK] send len=%u\n", (unsigned)size);
++        fflush(stdout);
++    }
++#if TRADE_DEBUG_LOG
++    TDBG("BLKTX len=%u", (unsigned)size);
++#endif
++    PortLink_SendBlock(src, (u32)size);
++    {
++        u8 myId = GetMultiplayerId();
++
++        /* GBA multi mode loops every console's words back to itself; mirror
++         * that so the link leader (id 0) sees its own block commands. */
++        if (size <= BLOCK_BUFFER_SIZE)
++            memcpy(gBlockRecvBuffer[myId], src, size);
++        SetBlockReceivedFlag(myId);
++    }
++    return TRUE;
++#endif
+     if (sBlockSend.active)
+     {
+         return FALSE;
+@@ -1051,6 +1236,27 @@ bool8 SendBlockRequest(u8 blockReqType)
+     if (gWirelessCommType == TRUE)
+         return Rfu_SendBlockRequest(blockReqType);
+ 
++#ifdef PORT_LINK_TRANSPORT
++    if (gLinkCallback == NULL)
++    {
++        gBlockRequestType = blockReqType;
++#if TRADE_DEBUG_LOG
++        TDBG("BLKREQ type=%u size=%u", (unsigned)blockReqType,
++             (unsigned)sBlockRequests[blockReqType].size);
++#endif
++        PortLink_SendBlock(sBlockRequests[blockReqType].address, sBlockRequests[blockReqType].size);
++        {
++            u8 myId = GetMultiplayerId();
++
++            if (sBlockRequests[blockReqType].size <= BLOCK_BUFFER_SIZE)
++                memcpy(gBlockRecvBuffer[myId], sBlockRequests[blockReqType].address,
++                       sBlockRequests[blockReqType].size);
++            SetBlockReceivedFlag(myId);
++        }
++        return TRUE;
++    }
++    return FALSE;
++#else
+     if (gLinkCallback == NULL)
+     {
+         gBlockRequestType = blockReqType;
+@@ -1058,10 +1264,15 @@ bool8 SendBlockRequest(u8 blockReqType)
+         return TRUE;
+     }
+     return FALSE;
++#endif
+ }
+ 
+ bool8 IsLinkTaskFinished(void)
+ {
++#ifdef PORT_LINK_TRANSPORT
++    /* The custom block protocol has no GBA link tasks to wait on. */
++    return TRUE;
++#endif
+     if (gWirelessCommType == TRUE)
+         return IsLinkRfuTaskFinished();
+ 
+@@ -1386,6 +1597,14 @@ static u8 UNUSED GetDummy2(void)
+ 
+ void SetCloseLinkCallbackAndType(u16 type)
+ {
++    #ifdef PORT_LINK_TRANSPORT
++#if TRADE_DEBUG_LOG
++    TDBG("SETCLOSE type=%u", (unsigned)type);
++#endif
++    gReceivedRemoteLinkPlayers = FALSE;
++    gLinkCallback = NULL;
++    return;
++#endif
+     if (gWirelessCommType == TRUE)
+     {
+         Rfu_SetCloseLinkCallback();
+@@ -1403,6 +1622,14 @@ void SetCloseLinkCallbackAndType(u16 type)
+ 
+ void SetCloseLinkCallback(void)
+ {
++    #ifdef PORT_LINK_TRANSPORT
++#if TRADE_DEBUG_LOG
++    TDBG("SETCLOSE");
++#endif
++    gReceivedRemoteLinkPlayers = FALSE;
++    gLinkCallback = NULL;
++    return;
++#endif
+     if (gWirelessCommType == TRUE)
+     {
+         Rfu_SetCloseLinkCallback();
+@@ -1784,18 +2011,155 @@ void LinkPlayerFromBlock(u32 who)
+         SetMainCallback2(CB2_LinkError);
+ }
+ 
+-#ifndef PORTABLE
++#if !defined(PORTABLE) || defined(PORT_LINK_TRANSPORT)
+ // When this function returns TRUE the callbacks are skipped
+ bool8 HandleLinkConnection(void)
+ {
+     bool32 main1Failed, main2Failed;
++#if defined(PORT_LINK_TRANSPORT) && !defined(PLATFORM_ESP32)
++    if (getenv("POKE_LINK_DISABLE") != NULL)
++        return FALSE;
++#endif
++#ifdef PORT_LINK_TRANSPORT
++    LinkVSync();
++    if (gLink.state == LINK_STATE_CONN_ESTABLISHED)
++    {
++        static bool sPortBlockPending;
++        u8 buf[BLOCK_BUFFER_SIZE];
++        u32 len;
++
++        {
++            static bool sPortConnectedOnce;
++
++            if (!sPortConnectedOnce)
++            {
++                sPortConnectedOnce = TRUE;
++                gReceivedRemoteLinkPlayers = TRUE;
++            }
++        }
++
++        if (!sPortPartnerReady)
++        {
++            sPortPartnerReady = TRUE;
++            PortResetLinkSession();
++            /* Fill the local player slot from the save first; the partner
++             * occupies the other player's slot (id 0 = master, 1 = slave). */
++            PortInitSyntheticLinkPlayers();
++            SaveLinkPlayers(2);
++            sPortBlockPending = FALSE;
++        }
++
++        if (!sPortCapsAdvertised)
++        {
++            sPortCapsAdvertised = TRUE;
++            PortLink_AdvertiseCapabilities(PORT_LINK_CAP_LINK_PLAYER | PORT_LINK_CAP_LINKUP_SYNC | PORT_LINK_CAP_TRADE_SYNC);
++        }
++
++        {
++            u8 portLocalId = GetMultiplayerId();
++            u8 portPeerId = portLocalId ^ 1;
++            struct LinkPlayer peerInfo;
++            u32 peerInfoLen = 0;
++
++            /* Local slot follows gLinkType. The synthetic bot partner also
++             * follows it; a real peer keeps its own linkType. */
++            gLinkPlayers[portLocalId].linkType = gLinkType;
++            if (!sPortPeerLinkPlayerValid)
++                gLinkPlayers[portPeerId].linkType = gLinkType;
++            gRemoteLinkPlayersNotReceived[portPeerId] = FALSE;
++            gRemoteLinkPlayersNotReceived[portLocalId] = FALSE;
++            /* Preserve the old trade-menu recovery: the persistent transport
++             * may already be connected while the game's own link flags were
++             * cleared by a previous close callback. */
++            if (gMain.callback2 == CB2_LinkTrade && !gReceivedRemoteLinkPlayers)
++                gReceivedRemoteLinkPlayers = 1;
++
++            /* Do not overwrite a received block the game has not consumed yet.
++             * Link battles exchange a lot of blocks; leaving the next block in
++             * the transport buffer is the backpressure that GBA link hardware
++             * provides implicitly. */
++            while (!gBlockReceivedStatus[portPeerId]
++                && PortLink_PollBlock(buf, sizeof(buf), &len))
++            {
++#if TRADE_DEBUG_LOG
++                TDBG("BLKRX peer=%u len=%u", (unsigned)portPeerId, (unsigned)len);
++#endif
++                if (len >= 2)
++                {
++                    memcpy(gBlockRecvBuffer[portPeerId], buf, len <= BLOCK_BUFFER_SIZE ? len : BLOCK_BUFFER_SIZE);
++                    SetBlockReceivedFlag(portPeerId);
++                    sPortBlockPending = TRUE;
++                }
++            }
++
++            if (PortLink_TakeLinkPlayerInfo(&peerInfo, sizeof(peerInfo), &peerInfoLen)
++             && peerInfoLen == sizeof(peerInfo))
++            {
++                sPortPeerLinkPlayer = peerInfo;
++                sPortPeerLinkPlayerValid = TRUE;
++                PortApplyPeerLinkPlayer(&sPortPeerLinkPlayer, portPeerId);
++            }
++
++            {
++                u16 peerCaps = PortLink_GetPeerCapabilities();
++
++                if (peerCaps != sPortLastPeerCaps)
++                {
++                    sPortLastPeerCaps = peerCaps;
++                    sPortInfoTimer = 60;
++                }
++                if ((peerCaps & PORT_LINK_CAP_LINK_PLAYER) != 0)
++                {
++                    sPortInfoTimer++;
++                    if (sPortInfoTimer >= 60 || gLinkType != sPortLastSentLinkType)
++                    {
++                        struct LinkPlayer localPlayer = gLinkPlayers[portLocalId];
++
++                        localPlayer.id = portLocalId;
++                        localPlayer.linkType = gLinkType;
++                        PortLink_SendLinkPlayerInfo(&localPlayer, sizeof(localPlayer));
++                        sPortInfoTimer = 0;
++                        sPortLastSentLinkType = gLinkType;
++                    }
++                }
++            }
++
++            PortLink_ServiceControl();
++        }
++        if (getenv("POKE_LINK_DEBUG") != NULL)
++        {
++            static u32 sDbg;
++
++            if ((sDbg++ & 0x3F) == 0)
++            {
++                printf("[LINK2] state=%d status=%08X pc=%d remote=%d saved=%d lt=%04X/%04X exch=%d\n",
++                       gLink.state, gLinkStatus, gLink.playerCount,
++                       gReceivedRemoteLinkPlayers, gSavedLinkPlayerCount,
++                       gLinkPlayers[0].linkType, gLinkPlayers[1].linkType,
++                       IsLinkPlayerDataExchangeComplete());
++                fflush(stdout);
++            }
++        }
++        (void)sPortBlockPending;
++    }
++#endif
+ 
+     if (gWirelessCommType == 0)
+     {
++#ifdef PORT_LINK_TRANSPORT
++        /* The custom block protocol replaces the GBA command layer once the
++         * link is up. Running LinkMain1/2 here would keep feeding key
++         * commands into gSendCmd, and the stalled GBA transfer raises
++         * LINK_STAT_ERRORS which brings up the communication error screen. */
++        if (gLink.state == LINK_STATE_CONN_ESTABLISHED)
++            return FALSE;
++#endif
+         gLinkStatus = LinkMain1(&gShouldAdvanceLinkState, gSendCmd, gRecvCmds);
+         LinkMain2(&gMain.heldKeys);
++#ifndef PORT_LINK_TRANSPORT
+         if ((gLinkStatus & LINK_STAT_RECEIVED_NOTHING) && IsSendingKeysOverCable() == TRUE)
+             return TRUE;
++#endif
+     }
+     else
+     {
+@@ -1861,6 +2225,10 @@ void ConvertLinkPlayerName(struct LinkPlayer *player)
+ 
+ static void DisableSerial(void)
+ {
++#ifdef PORT_LINK_TRANSPORT
++    /* Keep the transport open across link resets: EnableSerial opens it once
++     * and the handshake reuses the same connection. */
++#endif
+     DisableInterrupts(INTR_FLAG_TIMER3 | INTR_FLAG_SERIAL);
+     REG_SIOCNT = SIO_MULTI_MODE;
+     REG_TMCNT_H(3) = 0;
+@@ -1872,6 +2240,9 @@ static void DisableSerial(void)
+ 
+ static void EnableSerial(void)
+ {
++#ifdef PORT_LINK_TRANSPORT
++    PortLink_Open(2);
++#endif
+     DisableInterrupts(INTR_FLAG_TIMER3 | INTR_FLAG_SERIAL);
+     REG_RCNT = 0;
+     REG_SIOCNT = SIO_MULTI_MODE;
+@@ -1992,6 +2363,16 @@ u32 LinkMain1(u8 *shouldAdvanceLinkState, u16 *sendCmd, u16 (*recvCmds)[CMD_LENG
+ 
+ static void CheckMasterOrSlave(void)
+ {
++#ifdef PORT_LINK_TRANSPORT
++    if (PortLink_GetPlayerCount() >= 2)
++    {
++        gLink.isMaster = PortLink_IsMaster() ? LINK_MASTER : LINK_SLAVE;
++        gLink.localId = PortLink_GetLocalId();
++        gLink.playerCount = PortLink_GetPlayerCount();
++        return;
++    }
++#endif
++    {
+     u32 terminals;
+ 
+     terminals = *(vu32 *)REG_ADDR_SIOCNT & (SIO_MULTI_SD | SIO_MULTI_SI);
+@@ -2003,10 +2384,14 @@ static void CheckMasterOrSlave(void)
+     {
+         gLink.isMaster = LINK_SLAVE;
+     }
++    }
+ }
+ 
+ static void InitTimer(void)
+ {
++#ifdef PORT_LINK_TRANSPORT
++    return;
++#endif
+     if (gLink.isMaster)
+     {
+         REG_TM3CNT_L = -197;
+@@ -2094,6 +2479,15 @@ static void DequeueRecvCmds(u16 (*recvCmds)[CMD_LENGTH])
+ 
+ void LinkVSync(void)
+ {
++#ifdef PORT_LINK_TRANSPORT
++    if (gLink.state == LINK_STATE_CONN_ESTABLISHED)
++        return;
++    if (gLink.state == LINK_STATE_HANDSHAKE && PortLink_GetPlayerCount() >= 2)
++    {
++        StartTransfer();
++        return;
++    }
++#endif
+     if (gLink.isMaster)
+     {
+         switch (gLink.state)
+@@ -2180,6 +2574,45 @@ void SerialCB(void)
+ 
+ static void StartTransfer(void)
+ {
++#ifdef PORT_LINK_TRANSPORT
++    if (getenv("POKE_LINK_DEBUG") != NULL)
++    {
++        static u32 sDbgCount;
++
++        if (sDbgCount++ < 60)
++        {
++            printf("[LINK] state=%d siocnt=%04X send=%04X cmd0=%04X pc=%d master=%d\n",
++                   gLink.state, REG_SIOCNT, REG_SIOMLT_SEND, gSendCmd[0],
++                   PortLink_GetPlayerCount(), PortLink_IsMaster());
++            fflush(stdout);
++        }
++    }
++    {
++        u16 recv[4];
++        const u16 *words;
++
++        PortLink_SetSendWord(REG_SIOMLT_SEND);
++        PortLink_Tick();
++        if (PortLink_PopRound())
++        {
++            words = PortLink_GetRecvWords();
++            memcpy(recv, words, sizeof(recv));
++            u16 siocnt;
++
++            memcpy((void *)REG_ADDR_SIOMLT_RECV, recv, sizeof(recv));
++            /* Touch SIOCNT as a 16-bit register: a 32-bit bitfield write via
++             * SIO_MULTI_CNT would clobber SIOMLT_SEND at 0x12A. */
++            siocnt = REG_SIOCNT;
++            siocnt &= ~(0x30 | 0x40);
++            siocnt |= (PortLink_GetLocalId() & 3) << 4;
++            if (PortLink_HasError())
++                siocnt |= 0x40;
++            REG_SIOCNT = siocnt;
++            SerialCB();
++        }
++    }
++    return;
++#endif
+     REG_SIOCNT |= SIO_START;
+ }
+ 
+diff --git a/src/load_save.c b/src/load_save.c
+index c380429327ddef3f3f25e474ea174d6877737ef0..9b94c4dd5e0ce7be6eed2b0a69f3a4e505ef6889 100644
+--- a/src/load_save.c
++++ b/src/load_save.c
+@@ -1,3 +1,4 @@
++#include "port_attr.h"
+ #include "global.h"
+ #include "malloc.h"
+ #include "berry_powder.h"
+@@ -31,7 +32,7 @@ struct LoadedSaveData
+ // EWRAM DATA
+ EWRAM_DATA struct SaveBlock2ASLR gSaveblock2 = {0};
+ EWRAM_DATA struct SaveBlock1ASLR gSaveblock1 = {0};
+-EWRAM_DATA struct PokemonStorageASLR gPokemonStorage = {0};
++PORT_BSS_ATTR struct PokemonStorageASLR gPokemonStorage = {0};
+ 
+ EWRAM_DATA struct LoadedSaveData gLoadedSaveData = {0};
+ EWRAM_DATA u32 gLastEncryptionKey = 0;
+diff --git a/src/m4a.c b/src/m4a.c
+index f6499e673f9a679e206cad6bf2c2d7549f04df93..56d9eeabe0814ad9a540bd77dc22d38c51c1557e 100644
+--- a/src/m4a.c
++++ b/src/m4a.c
+@@ -1,6 +1,14 @@
++#include "port_attr.h"
+ #include "global.h"
+ #include "gba/m4a_internal.h"
+ 
++#if defined(PLATFORM_ESP32) || defined(PORT_SOUND_SD)
++#include "port_sound.h"
++#define SONG_AT(n) PortSound_GetSong(n)
++#else
++#define SONG_AT(n) (&gSongTable[(n)])
++#endif
++
+ #ifdef PORTABLE
+     #include "cgb_audio.h"
+ #endif
+@@ -13,7 +21,7 @@ extern const u8 gCgb3Vol[];
+ BSS_CODE ALIGNED(4) char SoundMainRAM_Buffer[0x800] = {0};
+ #endif
+ 
+-struct SoundInfo gSoundInfo;
++PORT_BSS_ATTR struct SoundInfo gSoundInfo;
+ struct PokemonCrySong gPokemonCrySongs[MAX_POKEMON_CRIES];
+ struct MusicPlayerInfo gPokemonCryMusicPlayers[MAX_POKEMON_CRIES];
+ MPlayFunc gMPlayJumpTable[36];
+@@ -24,10 +32,13 @@ struct MusicPlayerInfo gMPlayInfo_BGM;
+ struct MusicPlayerInfo gMPlayInfo_SE1;
+ struct MusicPlayerInfo gMPlayInfo_SE2;
+ struct MusicPlayerInfo gMPlayInfo_SE3;
++
++#ifndef PLATFORM_ESP32
+ struct MusicPlayerTrack gMPlayTrack_BGM[10];
+ struct MusicPlayerTrack gMPlayTrack_SE1[3];
+ struct MusicPlayerTrack gMPlayTrack_SE2[9];
+ struct MusicPlayerTrack gMPlayTrack_SE3[1];
++#endif
+ u8 gMPlayMemAccArea[0x10];
+ 
+ void MP2K_event_nxx();
+@@ -127,7 +138,9 @@ void m4aSongNumStart(u16 n)
+ {
+     const struct MusicPlayer *mplayTable = gMPlayTable;
+     const struct Song *songTable = gSongTable;
+-    const struct Song *song = &songTable[n];
++    const struct Song *song = SONG_AT(n);
++
++    (void)songTable;
+     const struct MusicPlayer *mplay = &mplayTable[song->ms];
+ 
+     MPlayStart(mplay->info, song->header);
+@@ -137,7 +150,9 @@ void m4aSongNumStartOrChange(u16 n)
+ {
+     const struct MusicPlayer *mplayTable = gMPlayTable;
+     const struct Song *songTable = gSongTable;
+-    const struct Song *song = &songTable[n];
++    const struct Song *song = SONG_AT(n);
++
++    (void)songTable;
+     const struct MusicPlayer *mplay = &mplayTable[song->ms];
+ 
+     if (mplay->info->songHeader != song->header)
+@@ -158,7 +173,9 @@ void m4aSongNumStartOrContinue(u16 n)
+ {
+     const struct MusicPlayer *mplayTable = gMPlayTable;
+     const struct Song *songTable = gSongTable;
+-    const struct Song *song = &songTable[n];
++    const struct Song *song = SONG_AT(n);
++
++    (void)songTable;
+     const struct MusicPlayer *mplay = &mplayTable[song->ms];
+ 
+     if (mplay->info->songHeader != song->header)
+@@ -173,7 +190,9 @@ void m4aSongNumStop(u16 n)
+ {
+     const struct MusicPlayer *mplayTable = gMPlayTable;
+     const struct Song *songTable = gSongTable;
+-    const struct Song *song = &songTable[n];
++    const struct Song *song = SONG_AT(n);
++
++    (void)songTable;
+     const struct MusicPlayer *mplay = &mplayTable[song->ms];
+ 
+     if (mplay->info->songHeader == song->header)
+@@ -184,7 +203,9 @@ void m4aSongNumContinue(u16 n)
+ {
+     const struct MusicPlayer *mplayTable = gMPlayTable;
+     const struct Song *songTable = gSongTable;
+-    const struct Song *song = &songTable[n];
++    const struct Song *song = SONG_AT(n);
++
++    (void)songTable;
+     const struct MusicPlayer *mplay = &mplayTable[song->ms];
+ 
+     if (mplay->info->songHeader == song->header)
+diff --git a/src/main.c b/src/main.c
+index 17ec844f82a0f33090e211fef605c5e2a7601333..b7b7b00b4356ace40a770794debc32fe0d459a77 100644
+--- a/src/main.c
++++ b/src/main.c
+@@ -1,3 +1,6 @@
++#include "port_attr.h"
++#include <stdlib.h>
++
+ #include "global.h"
+ #include "crt0.h"
+ #include "malloc.h"
+@@ -26,6 +29,10 @@
+ #include "platform.h"
+ #include "constants/rgb.h"
+ 
++#if defined(PLATFORM_WIN32) || defined(PLATFORM_SDL2)
++#include "battle_bot.h"
++#endif
++
+ static void VBlankIntr(void);
+ static void HBlankIntr(void);
+ static void VCountIntr(void);
+@@ -61,7 +68,7 @@ const IntrFunc gIntrTableTemplate[] =
+ static u16 sUnusedVar; // Never read
+ 
+ #ifdef PORTABLE
+-u8 gHeap[HEAP_SIZE];
++PORT_BSS_ATTR u8 gHeap[HEAP_SIZE];
+ #endif
+ u16 gKeyRepeatStartDelay;
+ bool8 gLinkTransferringData;
+@@ -103,6 +110,14 @@ void AgbMain(void)
+     InitKeys();
+     InitIntrHandlers();
+     m4aSoundInit();
++#ifdef PORT_SOUND_SD
++    {
++        const char *soundTest = getenv("POKE_SOUND_TEST");
++
++        if (soundTest != NULL && soundTest[0] != 0)
++            m4aSongNumStart((u16)atoi(soundTest));
++    }
++#endif
+     EnableVCountIntrAtLine150();
+ #ifndef PORTABLE
+     InitRFU();
+@@ -149,8 +164,13 @@ void AgbMain(void)
+          && JOY_HELD_RAW(A_BUTTON)
+          && JOY_HELD_RAW(B_START_SELECT) == B_START_SELECT)
+         {
++#if !defined(PLATFORM_ESP32)
++            /* The ESP32 port has no GBATEK RFU/STWI hardware; the RFU state
++             * pointer is null, so calling rfu_REQ_stopMode here would crash
++             * when A+B+START+SELECT are pressed together. */
+             rfu_REQ_stopMode();
+             rfu_waitREQComplete();
++#endif
+             DoSoftReset();
+         }
+ 
+@@ -177,6 +197,9 @@ void AgbMain(void)
+ 
+         PlayTimeCounter_Update();
+         MapMusicMain();
++#if defined(PLATFORM_WIN32) || defined(PLATFORM_SDL2)
++        BattleBot_Update();
++#endif
+         WaitForVBlank();
+     }
+ }
+@@ -268,6 +291,9 @@ static void ReadKeys(void)
+     u16 keyInput = REG_KEYINPUT ^ KEYS_MASK;
+ #else
+     u16 keyInput = Platform_GetKeyInput();
++#endif
++#if defined(PLATFORM_WIN32) || defined(PLATFORM_SDL2)
++    keyInput |= BattleBot_GetInput();
+ #endif
+     gMain.newKeysRaw = keyInput & ~gMain.heldKeysRaw;
+     gMain.newKeys = gMain.newKeysRaw;
+diff --git a/src/malloc.c b/src/malloc.c
+index 10d5d4d7455cc8cd8f0cda6353a3fea0a27ac6a3..520d8d2a6bab56ad89be47e6dc76fe834b620b1c 100644
+--- a/src/malloc.c
++++ b/src/malloc.c
+@@ -1,3 +1,4 @@
++#include "port_attr.h"
+ #include "global.h"
+ #include "malloc.h"
+ 
+@@ -5,7 +6,7 @@ static void *sHeapStart;
+ static u32 sHeapSize;
+ 
+ #ifndef PORTABLE
+-ALIGNED(4) EWRAM_DATA u8 gHeap[HEAP_SIZE] = {0};
++PORT_BSS_ATTR ALIGNED(4) u8 gHeap[HEAP_SIZE] = {0};
+ #endif
+ 
+ #define MALLOC_SYSTEM_ID 0xA3A3
+diff --git a/src/music_player.c b/src/music_player.c
+index 4267f9fd32d214d0566b48020222a8f67e8e982f..f47e188ca60b01d3283d5df82059dc1cd4656a99 100644
+--- a/src/music_player.c
++++ b/src/music_player.c
+@@ -1,3 +1,4 @@
++#include "port_attr.h"
+ #include "mp2k_common.h"
+ #include "music_player.h"
+ #include "gba/types.h"
+@@ -7,7 +8,7 @@
+ 
+ // Don't uncomment this. vvvvv
+ // #define POKEMON_EXTENSIONS
+-#define MIXED_AUDIO_BUFFER_SIZE 4907
++
+ 
+ static u32 MidiKeyToFreq(struct WaveData2 *wav, u8 key, u8 pitch);
+ static void ChnVolSetAsm(struct MixerSource *chan, struct MP2KTrack *track);
+@@ -15,7 +16,7 @@ extern void * const gMPlayJumpTableTemplate[];
+ extern const u8 gScaleTable[];
+ extern const u32 gFreqTable[];
+ extern const u8 gClockTable[];
+-float audioBuffer [MIXED_AUDIO_BUFFER_SIZE];
++PORT_BSS_ATTR float audioBuffer [MIXED_AUDIO_BUFFER_SIZE];
+ 
+ u32 umul3232H32(u32 a, u32 b) {
+     u64 result = a;
+diff --git a/src/mystery_gift_client.c b/src/mystery_gift_client.c
+index 78937d6c9b8ca591629006681ef7fe1c5026dfe4..917a3da51c5112278f9419f4bdf49fc0e088550a 100644
+--- a/src/mystery_gift_client.c
++++ b/src/mystery_gift_client.c
+@@ -276,13 +276,7 @@ static u32 Client_RunMysteryEventScript(struct MysteryGiftClient *client)
+ 
+ static u32 Client_RunBufferScript(struct MysteryGiftClient *client)
+ {
+-    // exec arbitrary code
+-    u32 (*func)(u32 *, struct SaveBlock2 *, struct SaveBlock1 *) = (void *)gDecompressionBuffer;
+-    if (func(&client->param, gSaveBlock2Ptr, gSaveBlock1Ptr) == 1)
+-    {
+-        client->funcId = FUNC_RUN;
+-        client->funcState = 0;
+-    }
++    (void)client;
+     return CLI_RET_ACTIVE;
+ }
+ 
+diff --git a/src/naming_screen.c b/src/naming_screen.c
+index 3bb0bc561866fc1eed76493d3bbb570101e297c7..b2cb2daa824b9e8070885f6f5432e794e430e310 100644
+--- a/src/naming_screen.c
++++ b/src/naming_screen.c
+@@ -1719,7 +1719,7 @@ static void DrawMonTextEntryBox(void)
+ {
+     u8 buffer[32];
+ 
+-    StringCopy(buffer, gSpeciesNames[sNamingScreen->monSpecies]);
++    StringCopyN(buffer, gSpeciesNames[sNamingScreen->monSpecies], POKEMON_NAME_LENGTH);
+     StringAppendN(buffer, sNamingScreen->template->title, 15);
+     FillWindowPixelBuffer(sNamingScreen->windows[WIN_TEXT_ENTRY_BOX], PIXEL_FILL(1));
+     AddTextPrinterParameterized(sNamingScreen->windows[WIN_TEXT_ENTRY_BOX], FONT_NORMAL, buffer, 8, 1, 0, 0);
+diff --git a/src/option_menu.c b/src/option_menu.c
+index 9cab4eee631db3318613918f0d7fbc899f2397d2..45786f26e6c4f546d3c163aac4b80580572f3c26 100644
+--- a/src/option_menu.c
++++ b/src/option_menu.c
+@@ -35,6 +35,12 @@
+ #define tVolume data[14]
+ 
+ #define OPTION_ROW_HEIGHT 14
++#define OPTION_LIST_TOP   16
++#define OPTION_ROW_Y(i)   (OPTION_LIST_TOP + (i) * OPTION_ROW_HEIGHT)
++
++#define OPTION_LABEL_X       10
++#define OPTION_VALUE_X       112
++#define OPTION_VALUE_RIGHT   196
+ 
+ enum
+ {
+@@ -51,17 +57,16 @@ enum
+ 
+ enum
+ {
+-    WIN_HEADER,
+     WIN_OPTIONS
+ };
+ 
+-#define YPOS_TEXTSPEED       (MENUITEM_TEXTSPEED * OPTION_ROW_HEIGHT)
+-#define YPOS_BATTLESCENE     (MENUITEM_BATTLESCENE * OPTION_ROW_HEIGHT)
+-#define YPOS_BATTLESTYLE     (MENUITEM_BATTLESTYLE * OPTION_ROW_HEIGHT)
+-#define YPOS_SOUND           (MENUITEM_SOUND * OPTION_ROW_HEIGHT)
+-#define YPOS_BUTTONMODE      (MENUITEM_BUTTONMODE * OPTION_ROW_HEIGHT)
+-#define YPOS_FRAMETYPE       (MENUITEM_FRAMETYPE * OPTION_ROW_HEIGHT)
+-#define YPOS_DISPLAY          (MENUITEM_DISPLAY * OPTION_ROW_HEIGHT)
++#define YPOS_TEXTSPEED       OPTION_ROW_Y(MENUITEM_TEXTSPEED)
++#define YPOS_BATTLESCENE     OPTION_ROW_Y(MENUITEM_BATTLESCENE)
++#define YPOS_BATTLESTYLE     OPTION_ROW_Y(MENUITEM_BATTLESTYLE)
++#define YPOS_SOUND           OPTION_ROW_Y(MENUITEM_SOUND)
++#define YPOS_BUTTONMODE      OPTION_ROW_Y(MENUITEM_BUTTONMODE)
++#define YPOS_FRAMETYPE       OPTION_ROW_Y(MENUITEM_FRAMETYPE)
++#define YPOS_DISPLAY         OPTION_ROW_Y(MENUITEM_DISPLAY)
+ 
+ enum
+ {
+@@ -104,13 +109,16 @@ static void SetBorderBackground(u8 selection);
+ static void OpenDisplaySettings(u8 taskId);
+ static void CloseDisplaySettings(u8 taskId);
+ static void ProcessDisplaySettingsInput(u8 taskId);
+-static void DrawDisplaySettings(u8 taskId);
++static void DrawDisplayPage(u8 taskId);
++static void DrawSettingLabel(const u8 *text, u8 row);
+ static void DrawDisplaySettingChoice(u8 row, const u8 *text);
+-static void DrawHeaderText(void);
+-static void DrawOptionMenuTexts(void);
++static void DrawPageTitle(const u8 *title);
++static void DrawOptionMenuPage(u8 taskId);
+ static void DrawBgWindowFrames(void);
++static void DrawSelectionCursor(u8 y);
+ 
+ EWRAM_DATA static bool8 sArrowPressed = FALSE;
++static u8 sHighlightedOption = 0;
+ 
+ static const u16 sOptionMenuText_Pal[] = INCBIN_U16("graphics/interface/option_menu_text.gbapal");
+ // note: this is only used in the Japanese release
+@@ -130,23 +138,14 @@ static const u8 *const sOptionMenuItemsNames[MENUITEM_COUNT] =
+ 
+ static const struct WindowTemplate sOptionMenuWinTemplates[] =
+ {
+-    [WIN_HEADER] = {
+-        .bg = 1,
+-        .tilemapLeft = 2,
+-        .tilemapTop = 1,
+-        .width = 26,
+-        .height = 2,
+-        .paletteNum = 1,
+-        .baseBlock = 2
+-    },
+     [WIN_OPTIONS] = {
+         .bg = 0,
+         .tilemapLeft = 2,
+-        .tilemapTop = 5,
++        .tilemapTop = 1,
+         .width = 26,
+-        .height = 14,
++        .height = 18,
+         .paletteNum = 1,
+-        .baseBlock = 0x36
++        .baseBlock = 2
+     },
+     DUMMY_WIN_TEMPLATE
+ };
+@@ -249,17 +248,15 @@ void CB2_InitOptionMenu(void)
+         gMain.state++;
+         break;
+     case 6:
+-        PutWindowTilemap(WIN_HEADER);
+-        DrawHeaderText();
++        PutWindowTilemap(WIN_OPTIONS);
+         gMain.state++;
+         break;
+     case 7:
+         gMain.state++;
+         break;
+     case 8:
+-        PutWindowTilemap(WIN_OPTIONS);
+-        DrawOptionMenuTexts();
+         gMain.state++;
++        break;
+     case 9:
+         DrawBgWindowFrames();
+         gMain.state++;
+@@ -291,15 +288,8 @@ void CB2_InitOptionMenu(void)
+         gTasks[taskId].tVolume = 10;
+ #endif
+ 
+-        TextSpeed_DrawChoices(gTasks[taskId].tTextSpeed);
+-        BattleScene_DrawChoices(gTasks[taskId].tBattleSceneOff);
+-        BattleStyle_DrawChoices(gTasks[taskId].tBattleStyle);
+-        Sound_DrawChoices(gTasks[taskId].tSound);
+-        ButtonMode_DrawChoices(gTasks[taskId].tButtonMode);
+-        FrameType_DrawChoices(gTasks[taskId].tWindowFrameType);
+         HighlightOptionMenuItem(gTasks[taskId].tMenuSelection);
+-
+-        CopyWindowToVram(WIN_OPTIONS, COPYWIN_FULL);
++        DrawOptionMenuPage(taskId);
+         gMain.state++;
+         break;
+     }
+@@ -343,6 +333,7 @@ static void Task_OptionMenuProcessInput(u8 taskId)
+         else
+             gTasks[taskId].tMenuSelection = MENUITEM_CANCEL;
+         HighlightOptionMenuItem(gTasks[taskId].tMenuSelection);
++        DrawOptionMenuPage(taskId);
+     }
+     else if (JOY_NEW(DPAD_DOWN))
+     {
+@@ -351,6 +342,7 @@ static void Task_OptionMenuProcessInput(u8 taskId)
+         else
+             gTasks[taskId].tMenuSelection = 0;
+         HighlightOptionMenuItem(gTasks[taskId].tMenuSelection);
++        DrawOptionMenuPage(taskId);
+     }
+     else
+     {
+@@ -407,7 +399,7 @@ static void Task_OptionMenuProcessInput(u8 taskId)
+         if (sArrowPressed)
+         {
+             sArrowPressed = FALSE;
+-            CopyWindowToVram(WIN_OPTIONS, COPYWIN_GFX);
++            DrawOptionMenuPage(taskId);
+         }
+     }
+ }
+@@ -439,30 +431,32 @@ static void Task_OptionMenuFadeOut(u8 taskId)
+ 
+ static void HighlightOptionMenuItem(u8 index)
+ {
++    sHighlightedOption = index;
+     SetGpuReg(REG_OFFSET_WIN0H, WIN_RANGE(16, DISPLAY_WIDTH - 16));
+-    SetGpuReg(REG_OFFSET_WIN0V, WIN_RANGE(index * OPTION_ROW_HEIGHT + 40, index * OPTION_ROW_HEIGHT + 54));
++    SetGpuReg(REG_OFFSET_WIN0V, WIN_RANGE(OPTION_ROW_Y(index) + 8, OPTION_ROW_Y(index) + 8 + OPTION_ROW_HEIGHT));
+ }
+ 
+-static void DrawOptionMenuChoice(const u8 *text, u8 x, u8 y, u8 style)
++static void DrawOptionMenuChoice(const u8 *text, u8 x, u8 y, u8 selected)
+ {
+-    u8 dst[40];
+-    u16 i;
++    static const u8 sColorSelected[] = {1, 5, 3};
+ 
+-    for (i = 0; *text != EOS && i < ARRAY_COUNT(dst) - 1; i++)
+-        dst[i] = *(text++);
++    if (selected)
++    {
++        // Option values begin with {COLOR 6}{SHADOW 7} (0xFC 01 06 / 0xFC 03 07)
++        // to draw the unselected choices grey. Drop that prefix so the printer's
++        // highlight colour is used for the chosen one.
++        const u8 *localized = LocalizeString(text);
++
++        while (localized[0] == 0xFC && (localized[1] == 0x01 || localized[1] == 0x03))
++            localized += 3;
+ 
+-    // The highlighted style pokes fixed byte offsets, which is only valid for the
+-    // single-byte Latin strings; Chinese characters are 2 bytes each (lead byte +
+-    // page index), so recolouring would corrupt them. Skip it while Chinese is
+-    // selected.
+-    if (style != 0 && gLanguage != LANG_CHINESE)
++        AddTextPrinterParameterized4(WIN_OPTIONS, FONT_NORMAL, x, y + 1, 0, 0,
++                                     sColorSelected, TEXT_SKIP_DRAW, localized);
++    }
++    else
+     {
+-        dst[2] = TEXT_COLOR_RED;
+-        dst[5] = TEXT_COLOR_LIGHT_RED;
++        AddTextPrinterParameterized(WIN_OPTIONS, FONT_NORMAL, text, x, y + 1, TEXT_SKIP_DRAW, NULL);
+     }
+-
+-    dst[i] = EOS;
+-    AddTextPrinterParameterized(WIN_OPTIONS, FONT_NORMAL, dst, x, y + 1, TEXT_SKIP_DRAW, NULL);
+ }
+ 
+ static u8 TextSpeed_ProcessInput(u8 selection)
+@@ -490,25 +484,13 @@ static u8 TextSpeed_ProcessInput(u8 selection)
+ 
+ static void TextSpeed_DrawChoices(u8 selection)
+ {
+-    u8 styles[3];
+-    s32 widthSlow, widthMid, widthFast, xMid;
++    u8 styles[3] = {0, 0, 0};
+ 
+-    styles[0] = 0;
+-    styles[1] = 0;
+-    styles[2] = 0;
+     styles[selection] = 1;
+ 
+-    DrawOptionMenuChoice(gText_TextSpeedSlow, 104, YPOS_TEXTSPEED, styles[0]);
+-
+-    widthSlow = GetStringWidth(FONT_NORMAL, gText_TextSpeedSlow, 0);
+-    widthMid = GetStringWidth(FONT_NORMAL, gText_TextSpeedMid, 0);
+-    widthFast = GetStringWidth(FONT_NORMAL, gText_TextSpeedFast, 0);
+-
+-    widthMid -= 94;
+-    xMid = (widthSlow - widthMid - widthFast) / 2 + 104;
+-    DrawOptionMenuChoice(gText_TextSpeedMid, xMid, YPOS_TEXTSPEED, styles[1]);
+-
+-    DrawOptionMenuChoice(gText_TextSpeedFast, GetStringRightAlignXOffset(FONT_NORMAL, gText_TextSpeedFast, 198), YPOS_TEXTSPEED, styles[2]);
++    DrawOptionMenuChoice(gText_TextSpeedSlow, OPTION_VALUE_X, YPOS_TEXTSPEED, styles[0]);
++    DrawOptionMenuChoice(gText_TextSpeedMid, OPTION_VALUE_X + 36, YPOS_TEXTSPEED, styles[1]);
++    DrawOptionMenuChoice(gText_TextSpeedFast, OPTION_VALUE_X + 72, YPOS_TEXTSPEED, styles[2]);
+ }
+ 
+ static u8 BattleScene_ProcessInput(u8 selection)
+@@ -530,8 +512,8 @@ static void BattleScene_DrawChoices(u8 selection)
+     styles[1] = 0;
+     styles[selection] = 1;
+ 
+-    DrawOptionMenuChoice(gText_BattleSceneOn, 104, YPOS_BATTLESCENE, styles[0]);
+-    DrawOptionMenuChoice(gText_BattleSceneOff, GetStringRightAlignXOffset(FONT_NORMAL, gText_BattleSceneOff, 198), YPOS_BATTLESCENE, styles[1]);
++    DrawOptionMenuChoice(gText_BattleSceneOn, OPTION_VALUE_X, YPOS_BATTLESCENE, styles[0]);
++    DrawOptionMenuChoice(gText_BattleSceneOff, GetStringRightAlignXOffset(FONT_NORMAL, gText_BattleSceneOff, OPTION_VALUE_RIGHT), YPOS_BATTLESCENE, styles[1]);
+ }
+ 
+ static u8 BattleStyle_ProcessInput(u8 selection)
+@@ -553,8 +535,8 @@ static void BattleStyle_DrawChoices(u8 selection)
+     styles[1] = 0;
+     styles[selection] = 1;
+ 
+-    DrawOptionMenuChoice(gText_BattleStyleShift, 104, YPOS_BATTLESTYLE, styles[0]);
+-    DrawOptionMenuChoice(gText_BattleStyleSet, GetStringRightAlignXOffset(FONT_NORMAL, gText_BattleStyleSet, 198), YPOS_BATTLESTYLE, styles[1]);
++    DrawOptionMenuChoice(gText_BattleStyleShift, OPTION_VALUE_X, YPOS_BATTLESTYLE, styles[0]);
++    DrawOptionMenuChoice(gText_BattleStyleSet, GetStringRightAlignXOffset(FONT_NORMAL, gText_BattleStyleSet, OPTION_VALUE_RIGHT), YPOS_BATTLESTYLE, styles[1]);
+ }
+ 
+ static u8 Sound_ProcessInput(u8 selection)
+@@ -577,8 +559,8 @@ static void Sound_DrawChoices(u8 selection)
+     styles[1] = 0;
+     styles[selection] = 1;
+ 
+-    DrawOptionMenuChoice(gText_SoundMono, 104, YPOS_SOUND, styles[0]);
+-    DrawOptionMenuChoice(gText_SoundStereo, GetStringRightAlignXOffset(FONT_NORMAL, gText_SoundStereo, 198), YPOS_SOUND, styles[1]);
++    DrawOptionMenuChoice(gText_SoundMono, OPTION_VALUE_X, YPOS_SOUND, styles[0]);
++    DrawOptionMenuChoice(gText_SoundStereo, GetStringRightAlignXOffset(FONT_NORMAL, gText_SoundStereo, OPTION_VALUE_RIGHT), YPOS_SOUND, styles[1]);
+ }
+ 
+ static u8 FrameType_ProcessInput(u8 selection)
+@@ -635,8 +617,8 @@ static void FrameType_DrawChoices(u8 selection)
+ 
+     text[i] = EOS;
+ 
+-    DrawOptionMenuChoice(gText_FrameType, 104, YPOS_FRAMETYPE, 0);
+-    DrawOptionMenuChoice(text, 128, YPOS_FRAMETYPE, 1);
++    DrawOptionMenuChoice(gText_FrameType, OPTION_VALUE_X, YPOS_FRAMETYPE, 0);
++    DrawOptionMenuChoice(text, OPTION_VALUE_X + 24, YPOS_FRAMETYPE, 1);
+ }
+ 
+ static u8 ButtonMode_ProcessInput(u8 selection)
+@@ -664,25 +646,13 @@ static u8 ButtonMode_ProcessInput(u8 selection)
+ 
+ static void ButtonMode_DrawChoices(u8 selection)
+ {
+-    s32 widthNormal, widthLR, widthLA, xLR;
+-    u8 styles[3];
++    u8 styles[3] = {0, 0, 0};
+ 
+-    styles[0] = 0;
+-    styles[1] = 0;
+-    styles[2] = 0;
+     styles[selection] = 1;
+ 
+-    DrawOptionMenuChoice(gText_ButtonTypeNormal, 104, YPOS_BUTTONMODE, styles[0]);
+-
+-    widthNormal = GetStringWidth(FONT_NORMAL, gText_ButtonTypeNormal, 0);
+-    widthLR = GetStringWidth(FONT_NORMAL, gText_ButtonTypeLR, 0);
+-    widthLA = GetStringWidth(FONT_NORMAL, gText_ButtonTypeLEqualsA, 0);
+-
+-    widthLR -= 94;
+-    xLR = (widthNormal - widthLR - widthLA) / 2 + 104;
+-    DrawOptionMenuChoice(gText_ButtonTypeLR, xLR, YPOS_BUTTONMODE, styles[1]);
+-
+-    DrawOptionMenuChoice(gText_ButtonTypeLEqualsA, GetStringRightAlignXOffset(FONT_NORMAL, gText_ButtonTypeLEqualsA, 198), YPOS_BUTTONMODE, styles[2]);
++    DrawOptionMenuChoice(gText_ButtonTypeNormal, OPTION_VALUE_X, YPOS_BUTTONMODE, styles[0]);
++    DrawOptionMenuChoice(gText_ButtonTypeLR, OPTION_VALUE_X + 36, YPOS_BUTTONMODE, styles[1]);
++    DrawOptionMenuChoice(gText_ButtonTypeLEqualsA, GetStringRightAlignXOffset(FONT_NORMAL, gText_ButtonTypeLEqualsA, OPTION_VALUE_RIGHT), YPOS_BUTTONMODE, styles[2]);
+ }
+ 
+ static u8 BorderBackground_ProcessInput(u8 selection)
+@@ -731,29 +701,26 @@ static void OpenDisplaySettings(u8 taskId)
+ {
+     gTasks[taskId].tPlatformPage = TRUE;
+     gTasks[taskId].tMenuSelection = 0;
+-    DrawDisplaySettings(taskId);
+     HighlightOptionMenuItem(0);
++    DrawDisplayPage(taskId);
+ }
+ 
+ static void CloseDisplaySettings(u8 taskId)
+ {
+     gTasks[taskId].tPlatformPage = FALSE;
+     gTasks[taskId].tMenuSelection = MENUITEM_DISPLAY;
+-    DrawOptionMenuTexts();
+-    TextSpeed_DrawChoices(gTasks[taskId].tTextSpeed);
+-    BattleScene_DrawChoices(gTasks[taskId].tBattleSceneOff);
+-    BattleStyle_DrawChoices(gTasks[taskId].tBattleStyle);
+-    Sound_DrawChoices(gTasks[taskId].tSound);
+-    ButtonMode_DrawChoices(gTasks[taskId].tButtonMode);
+-    FrameType_DrawChoices(gTasks[taskId].tWindowFrameType);
+     HighlightOptionMenuItem(MENUITEM_DISPLAY);
+-    CopyWindowToVram(WIN_OPTIONS, COPYWIN_FULL);
++    DrawOptionMenuPage(taskId);
++}
++
++static void DrawSettingLabel(const u8 *text, u8 row)
++{
++    AddTextPrinterParameterized(WIN_OPTIONS, FONT_NORMAL, text, OPTION_LABEL_X, OPTION_ROW_Y(row) + 1, TEXT_SKIP_DRAW, NULL);
+ }
+ 
+ static void DrawDisplaySettingChoice(u8 row, const u8 *text)
+ {
+-    FillWindowPixelRect(WIN_OPTIONS, PIXEL_FILL(1), 100, row * OPTION_ROW_HEIGHT, 108, OPTION_ROW_HEIGHT);
+-    DrawOptionMenuChoice(text, 104, row * OPTION_ROW_HEIGHT, 1);
++    DrawOptionMenuChoice(text, OPTION_VALUE_X, OPTION_ROW_Y(row), 0);
+ }
+ 
+ static void DrawDisplayNumberChoice(u8 row, u8 value, bool8 percent)
+@@ -773,35 +740,37 @@ static void DrawDisplayNumberChoice(u8 row, u8 value, bool8 percent)
+     DrawDisplaySettingChoice(row, text);
+ }
+ 
+-static void DrawDisplaySettings(u8 taskId)
++static void DrawDisplayPage(u8 taskId)
+ {
+     u8 row = 0;
+ 
+     FillWindowPixelBuffer(WIN_OPTIONS, PIXEL_FILL(1));
++    DrawPageTitle(gText_DisplaySettings);
++    if (gTasks[taskId].tMenuSelection < DISPLAY_COUNT)
++        DrawSelectionCursor(OPTION_ROW_Y(gTasks[taskId].tMenuSelection));
++
+ #ifndef __ANDROID__
+-    AddTextPrinterParameterized(WIN_OPTIONS, FONT_NORMAL, gText_Fullscreen, 8, row * OPTION_ROW_HEIGHT + 1, TEXT_SKIP_DRAW, NULL);
++    DrawSettingLabel(gText_Fullscreen, row);
+     DrawDisplaySettingChoice(row++, gTasks[taskId].tFullscreen ? gText_BattleSceneOn : gText_BattleSceneOff);
+-    AddTextPrinterParameterized(WIN_OPTIONS, FONT_NORMAL, gText_WindowScale, 8, row * OPTION_ROW_HEIGHT + 1, TEXT_SKIP_DRAW, NULL);
++    DrawSettingLabel(gText_WindowScale, row);
+     DrawDisplayNumberChoice(row++, gTasks[taskId].tWindowScale, FALSE);
+-    AddTextPrinterParameterized(WIN_OPTIONS, FONT_NORMAL, gText_IntegerScale, 8, row * OPTION_ROW_HEIGHT + 1, TEXT_SKIP_DRAW, NULL);
++    DrawSettingLabel(gText_IntegerScale, row);
+     DrawDisplaySettingChoice(row++, gTasks[taskId].tIntegerScale ? gText_BattleSceneOn : gText_BattleSceneOff);
+-    AddTextPrinterParameterized(WIN_OPTIONS, FONT_NORMAL, gText_VSync, 8, row * OPTION_ROW_HEIGHT + 1, TEXT_SKIP_DRAW, NULL);
++    DrawSettingLabel(gText_VSync, row);
+     DrawDisplaySettingChoice(row++, gTasks[taskId].tVSync ? gText_BattleSceneOn : gText_BattleSceneOff);
+ #endif
+-    AddTextPrinterParameterized(WIN_OPTIONS, FONT_NORMAL, gText_BorderFrame, 8, row * OPTION_ROW_HEIGHT + 1, TEXT_SKIP_DRAW, NULL);
++    DrawSettingLabel(gText_BorderFrame, row);
+     DrawDisplaySettingChoice(row++, gTasks[taskId].tBorderFrame ? gText_BattleSceneOn : gText_BattleSceneOff);
+-    AddTextPrinterParameterized(WIN_OPTIONS, FONT_NORMAL, gText_BorderBackground, 8, row * OPTION_ROW_HEIGHT + 1, TEXT_SKIP_DRAW, NULL);
++    DrawSettingLabel(gText_BorderBackground, row);
+     BorderBackground_DrawChoices(gTasks[taskId].tBorderBackground);
+     row++;
+-    AddTextPrinterParameterized(WIN_OPTIONS, FONT_NORMAL, gText_Volume, 8, row * OPTION_ROW_HEIGHT + 1, TEXT_SKIP_DRAW, NULL);
++    DrawSettingLabel(gText_Volume, row);
+     DrawDisplayNumberChoice(row++, gTasks[taskId].tVolume * 10, TRUE);
+-    AddTextPrinterParameterized(WIN_OPTIONS, FONT_NORMAL, gText_Language, 8, row * OPTION_ROW_HEIGHT + 1, TEXT_SKIP_DRAW, NULL);
+-    // The other rows use a fixed 8px-per-character layout, which squashes the
+-    // 12px Chinese glyphs; draw this value with the proportional font instead.
+-    FillWindowPixelRect(WIN_OPTIONS, PIXEL_FILL(1), 100, row * OPTION_ROW_HEIGHT, 108, OPTION_ROW_HEIGHT);
+-    AddTextPrinterParameterized(WIN_OPTIONS, FONT_NORMAL, gLanguage == LANG_CHINESE ? gText_LanguageChinese : gText_LanguageEnglish, 104, row * OPTION_ROW_HEIGHT + 1, TEXT_SKIP_DRAW, NULL);
++    DrawSettingLabel(gText_Language, row);
++    DrawOptionMenuChoice(gLanguage == LANG_CHINESE ? gText_LanguageChinese : gText_LanguageEnglish,
++                         OPTION_VALUE_X, OPTION_ROW_Y(row), 0);
+     row++;
+-    AddTextPrinterParameterized(WIN_OPTIONS, FONT_NORMAL, gText_Back, 8, row * OPTION_ROW_HEIGHT + 1, TEXT_SKIP_DRAW, NULL);
++    DrawSettingLabel(gText_Back, row);
+     CopyWindowToVram(WIN_OPTIONS, COPYWIN_FULL);
+ }
+ 
+@@ -879,12 +848,10 @@ static void ProcessDisplaySettingsInput(u8 taskId)
+     {
+         gTasks[taskId].tMenuSelection = selection;
+         HighlightOptionMenuItem(selection);
++        changed = TRUE;
+     }
+     if (changed)
+-    {
+-        DrawDisplaySettings(taskId);
+-        HighlightOptionMenuItem(selection);
+-    }
++        DrawDisplayPage(taskId);
+ }
+ 
+ static void BorderBackground_DrawChoices(u8 selection)
+@@ -912,20 +879,38 @@ static void BorderBackground_DrawChoices(u8 selection)
+     DrawDisplaySettingChoice(DISPLAY_BACKGROUND, text);
+ }
+ 
+-static void DrawHeaderText(void)
++static void DrawPageTitle(const u8 *title)
+ {
+-    FillWindowPixelBuffer(WIN_HEADER, PIXEL_FILL(1));
+-    AddTextPrinterParameterized(WIN_HEADER, FONT_NORMAL, gText_Option, 8, 1, TEXT_SKIP_DRAW, NULL);
+-    CopyWindowToVram(WIN_HEADER, COPYWIN_FULL);
++    AddTextPrinterParameterized(WIN_OPTIONS, FONT_NORMAL, title, OPTION_LABEL_X, 1, TEXT_SKIP_DRAW, NULL);
++    FillWindowPixelRect(WIN_OPTIONS, PIXEL_FILL(6), 8, 15, 192, 1);
+ }
+ 
+-static void DrawOptionMenuTexts(void)
++static void DrawSelectionCursor(u8 y)
++{
++    u8 i;
++
++    for (i = 0; i < 5; i++)
++        FillWindowPixelRect(WIN_OPTIONS, PIXEL_FILL(5), 2 + i, y + 2 + i, 1, 9 - 2 * i);
++}
++
++static void DrawOptionMenuPage(u8 taskId)
+ {
+     u8 i;
+ 
+     FillWindowPixelBuffer(WIN_OPTIONS, PIXEL_FILL(1));
++    DrawPageTitle(gText_Option);
++    if (sHighlightedOption < MENUITEM_COUNT)
++        DrawSelectionCursor(OPTION_ROW_Y(sHighlightedOption));
++
+     for (i = 0; i < MENUITEM_COUNT; i++)
+-        AddTextPrinterParameterized(WIN_OPTIONS, FONT_NORMAL, sOptionMenuItemsNames[i], 8, (i * OPTION_ROW_HEIGHT) + 1, TEXT_SKIP_DRAW, NULL);
++        AddTextPrinterParameterized(WIN_OPTIONS, FONT_NORMAL, sOptionMenuItemsNames[i], OPTION_LABEL_X, OPTION_ROW_Y(i) + 1, TEXT_SKIP_DRAW, NULL);
++
++    TextSpeed_DrawChoices(gTasks[taskId].tTextSpeed);
++    BattleScene_DrawChoices(gTasks[taskId].tBattleSceneOff);
++    BattleStyle_DrawChoices(gTasks[taskId].tBattleStyle);
++    Sound_DrawChoices(gTasks[taskId].tSound);
++    ButtonMode_DrawChoices(gTasks[taskId].tButtonMode);
++    FrameType_DrawChoices(gTasks[taskId].tWindowFrameType);
+     CopyWindowToVram(WIN_OPTIONS, COPYWIN_FULL);
+ }
+ 
+@@ -940,23 +925,13 @@ static void DrawOptionMenuTexts(void)
+ 
+ static void DrawBgWindowFrames(void)
+ {
++    // One panel around the title and the option list.
+     //                     bg, tile,              x, y, width, height, palNum
+-    // Draw title window frame
+     FillBgTilemapBufferRect(1, TILE_TOP_CORNER_L,  1,  0,  1,  1,  7);
+-    FillBgTilemapBufferRect(1, TILE_TOP_EDGE,      2,  0, 27,  1,  7);
++    FillBgTilemapBufferRect(1, TILE_TOP_EDGE,      2,  0, 26,  1,  7);
+     FillBgTilemapBufferRect(1, TILE_TOP_CORNER_R, 28,  0,  1,  1,  7);
+-    FillBgTilemapBufferRect(1, TILE_LEFT_EDGE,     1,  1,  1,  2,  7);
+-    FillBgTilemapBufferRect(1, TILE_RIGHT_EDGE,   28,  1,  1,  2,  7);
+-    FillBgTilemapBufferRect(1, TILE_BOT_CORNER_L,  1,  3,  1,  1,  7);
+-    FillBgTilemapBufferRect(1, TILE_BOT_EDGE,      2,  3, 27,  1,  7);
+-    FillBgTilemapBufferRect(1, TILE_BOT_CORNER_R, 28,  3,  1,  1,  7);
+-
+-    // Draw options list window frame
+-    FillBgTilemapBufferRect(1, TILE_TOP_CORNER_L,  1,  4,  1,  1,  7);
+-    FillBgTilemapBufferRect(1, TILE_TOP_EDGE,      2,  4, 26,  1,  7);
+-    FillBgTilemapBufferRect(1, TILE_TOP_CORNER_R, 28,  4,  1,  1,  7);
+-    FillBgTilemapBufferRect(1, TILE_LEFT_EDGE,     1,  5,  1, 18,  7);
+-    FillBgTilemapBufferRect(1, TILE_RIGHT_EDGE,   28,  5,  1, 18,  7);
++    FillBgTilemapBufferRect(1, TILE_LEFT_EDGE,     1,  1,  1, 18,  7);
++    FillBgTilemapBufferRect(1, TILE_RIGHT_EDGE,   28,  1,  1, 18,  7);
+     FillBgTilemapBufferRect(1, TILE_BOT_CORNER_L,  1, 19,  1,  1,  7);
+     FillBgTilemapBufferRect(1, TILE_BOT_EDGE,      2, 19, 26,  1,  7);
+     FillBgTilemapBufferRect(1, TILE_BOT_CORNER_R, 28, 19,  1,  1,  7);
+diff --git a/src/overworld.c b/src/overworld.c
+index ac7a119d96b181228b5943ea6738e1f93e54f07b..7452172f6a99406ca9ea50f2cd812519a839304b 100644
+--- a/src/overworld.c
++++ b/src/overworld.c
+@@ -1,3 +1,5 @@
++#include <stdlib.h>
++#include "port_link.h"
+ #include "global.h"
+ #include "platform/mods/mod_manager.h"
+ #include "overworld.h"
+@@ -1623,6 +1625,18 @@ void CB2_ReturnToFieldCableClub(void)
+ 
+ static void CB2_LoadMapOnReturnToFieldCableClub(void)
+ {
++#ifdef PORT_LINK_TRANSPORT
++    if (getenv("POKE_LINK_DEBUG") != NULL)
++    {
++        static u8 sLast;
++        if (gMain.state != sLast)
++        {
++            sLast = gMain.state;
++            printf("[MAP] state=%u\n", (unsigned)gMain.state);
++            fflush(stdout);
++        }
++    }
++#endif
+     if (LoadMapInStepsLink(&gMain.state))
+     {
+         SetFieldVBlankCallback();
+@@ -2263,6 +2277,13 @@ static void CB1_OverworldLink(void)
+     if (gWirelessCommType == 0 || !IsRfuRecvQueueEmpty() || !IsSendingKeysToLink())
+     {
+         u8 selfId = gLocalLinkPlayerId;
++#ifdef PORT_LINK_TRANSPORT
++        /* In a real GBA link every player's key word is echoed back to all
++         * consoles, including the sender's own. The custom protocol does not
++         * carry the GBA key command stream, so feed the local player's own
++         * key into the held-key table to keep the link-room character moving. */
++        gLinkPartnersHeldKeys[selfId] = sPlayerKeyInterceptCallback(selfId);
++#endif
+         UpdateAllLinkPlayers(gLinkPartnersHeldKeys, selfId);
+ 
+         // Note: Because guestId is between 0 and 4, while the smallest key code is
+@@ -2642,6 +2663,18 @@ static u16 KeyInterCB_SendNothing(u32 key)
+ 
+ static u16 KeyInterCB_WaitForPlayersToExit(u32 keyOrPlayerId)
+ {
++#ifdef PORT_LINK_TRANSPORT
++    /* The custom transport does not carry the GBA key command stream, so the
++     * bot can never echo LINK_KEY_CODE_EXIT_ROOM. Mark every linked player as
++     * exiting so leaving a trade/Union room does not hang at "Please wait". */
++    if (PortLink_TransportReady())
++    {
++        s32 i;
++
++        for (i = 0; i < gFieldLinkPlayerCount; i++)
++            sPlayerLinkStates[i] = PLAYER_LINK_STATE_EXITING_ROOM;
++    }
++#endif
+     // keyOrPlayerId could be any keycode. This callback does no sanity checking
+     // on the size of the key. It's assuming that it is being called from
+     // CB1_OverworldLink.
+@@ -2669,6 +2702,10 @@ static u16 KeyInterCB_InLinkActivity(u32 key)
+ 
+ u32 GetCableClubPartnersReady(void)
+ {
++#ifdef PORT_LINK_TRANSPORT
++    if (PortLink_TransportReady())
++        return CABLE_SEAT_SUCCESS;
++#endif
+     if (IsAnyPlayerInLinkState(PLAYER_LINK_STATE_EXITING_ROOM) == TRUE)
+         return CABLE_SEAT_FAILED;
+     if (sPlayerKeyInterceptCallback == KeyInterCB_Ready && sPlayerLinkStates[gLocalLinkPlayerId] != PLAYER_LINK_STATE_READY)
+diff --git a/src/platform/bios.c b/src/platform/bios.c
+index f13c6fd909230c2435e82f7d86bfd210b617ce60..0a51dae4a9fe93677cd581781b3b18d96324323d 100644
+--- a/src/platform/bios.c
++++ b/src/platform/bios.c
+@@ -1,3 +1,4 @@
++#include "port_attr.h"
+ #include "global.h"
+ // BIOS function implementations are based on the VBA-M source code.
+ 
+@@ -6,9 +7,9 @@ u16 INTR_CHECK;
+ void *INTR_VECTOR;
+ unsigned char REG_BASE[0x400] __attribute__ ((aligned (4)));
+ unsigned char PLTT[PLTT_SIZE] __attribute__ ((aligned (4)));
+-unsigned char VRAM_[VRAM_SIZE] __attribute__ ((aligned (4)));
++PORT_BSS_ATTR unsigned char VRAM_[VRAM_SIZE] __attribute__ ((aligned (4)));
+ unsigned char OAM[OAM_SIZE] __attribute__ ((aligned (4)));
+-unsigned char FLASH_BASE[131072] __attribute__ ((aligned (4)));
++PORT_BSS_ATTR unsigned char FLASH_BASE[131072] __attribute__ ((aligned (4)));
+ struct SoundInfo *SOUND_INFO_PTR;
+ 
+ static uint32_t CPUReadMemory(const void *src)
+diff --git a/src/platform/cgb_audio.c b/src/platform/cgb_audio.c
+index b4cc975caec5e1f44bc0bb52bda19c2161abc02b..84c33edb781f79bca41627c2aec6dfcc59f36686 100644
+--- a/src/platform/cgb_audio.c
++++ b/src/platform/cgb_audio.c
+@@ -1,8 +1,9 @@
++#include "port_attr.h"
+ #include "global.h"
+ #include "cgb_audio.h"
+ #include "cgb_tables.h"
+ 
+-struct AudioCGB gb;
++PORT_BSS_ATTR struct AudioCGB gb;
+ float soundChannelPos[4];
+ const s16 *PU1Table;
+ const s16 *PU2Table;
+diff --git a/src/platform/win32.c b/src/platform/win32.c
+index bef0afedb1a7af9efb317e20be54ba832aedeb7f..8130bc12e41599fa8690ce80332f6238927a67d7 100644
+--- a/src/platform/win32.c
++++ b/src/platform/win32.c
+@@ -1,9 +1,11 @@
+ #ifdef PLATFORM_WIN32
+ #include <assert.h>
++extern void ModManager_InitRAMShadows(void);
+ #include <stdbool.h>
+ #include <stdio.h>
+ #include <time.h>
+ #include <windows.h>
++#include <mmsystem.h>
+ 
+ #ifdef xinputkeys
+ #include <xinput.h>
+@@ -19,6 +21,11 @@
+ #include "gba/defines.h"
+ #include "gba/m4a_internal.h"
+ #include "cgb_audio.h"
++#include "port_link.h"
++#include "port_sound.h"
++#include "port_resources.h"
++#include "fonts.h"
++#include "strings_ch.h"
+ #include "gba/flash_internal.h"
+ #include "platform/dma.h"
+ #include "platform/framedraw.h"
+@@ -329,6 +336,8 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
+ 
+     ShowWindow(ghwnd, nCmdShow);
+     UpdateWindow(ghwnd);
++    if (getenv("POKE_BATTLE_BOT_HIDE_WINDOW") != NULL)
++        ShowWindow(ghwnd, SW_HIDE);
+ 
+     return TRUE;
+ }
+@@ -349,7 +358,7 @@ void win32CreateBitmap()
+     bmi.bmiHeader.biBitCount = 16;
+     bmi.bmiHeader.biCompression = BI_RGB;
+ 
+-    HBITMAP hbm = CreateDIBSection(hdc_bmp, &bmi, DIB_RGB_COLORS, (void**)&lpBitmapBits, NULL, NULL);
++    HBITMAP hbm = CreateDIBSection(hdc_bmp, &bmi, DIB_RGB_COLORS, (void**)&lpBitmapBits, NULL, 0);
+     HGDIOBJ oldbmp = SelectObject(hdc_bmp, hbm); 
+ }
+ 
+@@ -383,14 +392,76 @@ void intToStr(char* string, int num, int max)
+ 
+ unsigned int framesDrawn = 0;
+ 
++
++static LONG WINAPI CrashHandler(EXCEPTION_POINTERS *info)
++{
++    {
++        HMODULE base = GetModuleHandle(NULL);
++        void *frames[24];
++        unsigned short i, count;
++
++        printf("CRASH code=%08lX addr=%p base=%p rva=%08lX\n",
++               (unsigned long)info->ExceptionRecord->ExceptionCode,
++               info->ExceptionRecord->ExceptionAddress,
++               (void *)base,
++               (unsigned long)((char *)info->ExceptionRecord->ExceptionAddress - (char *)base));
++        {
++            DWORD *sp = (DWORD *)info->ContextRecord->Esp;
++            int n = 0;
++
++            printf("  stack scan:\n");
++            for (i = 0; i < 2048 && n < 40; i++)
++            {
++                DWORD v = sp[i];
++
++                if (v > (DWORD)base + 0x1000 && v < (DWORD)base + 0x2000000)
++                {
++                    printf("  #%02d rva=%08lX\n", n,
++                           (unsigned long)(v - (DWORD)base));
++                    n++;
++                }
++            }
++            (void)frames;
++            (void)count;
++        }
++    }
++    fflush(stdout);
++    return EXCEPTION_EXECUTE_HANDLER;
++}
++
++
++#include <signal.h>
++static void AbortHandler(int sig)
++{
++    void *frames[40];
++    unsigned short i, n;
++    HMODULE base = GetModuleHandle(NULL);
++
++    n = RtlCaptureStackBackTrace(0, 40, frames, NULL);
++    printf("ABORT sig=%d base=%p frames=%u\n", sig, (void *)base, (unsigned)n);
++    for (i = 0; i < n; i++)
++        printf("  #%02u %p rva=%08lX\n", i, frames[i],
++               (unsigned long)((char *)frames[i] - (char *)base));
++    fflush(stdout);
++    _exit(3);
++}
++
+ int main(int argc, char **argv)
+ {
++    SetUnhandledExceptionFilter(CrashHandler);
++    signal(SIGABRT, AbortHandler);
+     LARGE_INTEGER largeint;
+     MSG msg;
+     HACCEL hAccelTable;
+     HINSTANCE hInstance = GetModuleHandle(NULL);
+     int nCmdShow = 1;
+     DBGPRINTF("Game launch main()\n");
++    {
++        const char *botSave = getenv("POKE_BATTLE_BOT_SAVE");
++
++        if (botSave != NULL && botSave[0] != '\0')
++            savePath = botSave;
++    }
+     ReadSaveFile(savePath);
+     MyRegisterClass(hInstance);
+ 
+@@ -419,11 +490,35 @@ int main(int argc, char **argv)
+     
+     DBGPRINTF("Event Init done!\n");
+ 
+-    cgb_audio_init(42048);
++    cgb_audio_init(42060);
++#ifdef PORT_SOUND_SD
++    PortSound_Init();
++#endif
++    PortResources_Init();
++    ModManager_InitRAMShadows();
++    if (getenv("POKE_NO_ZH") == NULL)
++    {
++        LoadLocalizedStrings();
++        LoadChineseFontFromResources();
++    }
++#ifdef PORT_LINK_TRANSPORT
++    if (getenv("POKE_LINK_TEST") != NULL)
++    {
++        PortLink_Open(2);
++        {
++            int i;
++            for (i = 0; i < 100 && !PortLink_TransportReady(); i++)
++                Sleep(50);
++        }
++        printf("link test: players=%d master=%d id=%d\n",
++               PortLink_GetPlayerCount(), PortLink_IsMaster(), PortLink_GetLocalId());
++        fflush(stdout);
++    }
++#endif
+     DBGPRINTF("cgb_audio_init Init done!\n");
+     
+     VDraw();
+-    int ThreadID;
++    DWORD ThreadID;
+     CreateThread(NULL, 0, (LPTHREAD_START_ROUTINE)DoMain, (LPVOID)&nCmdShow, 0, &ThreadID);
+     DBGPRINTF("Thread Init done!\n");
+ 
+@@ -508,7 +603,7 @@ int main(int argc, char **argv)
+ 
+ static void ReadSaveFile(char *path)
+ {
+-    int bytesRead;
++    DWORD bytesRead;
+     // Check whether the saveFile exists, and create it if not
+     sSaveFile = CreateFileA(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+     if (sSaveFile == INVALID_HANDLE_VALUE)
+@@ -554,8 +649,8 @@ void Platform_StoreSaveFile(void)
+ 
+ void Platform_ReadFlash(u16 sectorNum, u32 offset, u8 *dest, u32 size)
+ {
+-    int bytesRead;
+-    DBGPRINTF("ReadFlash(sectorNum=0x%04X,offset=0x%08X,size=0x%02X)\n",sectorNum,offset,size);
++    DWORD bytesRead;
++    /* ReadFlash spam removed: it blocks the console during boot. */
+     HANDLE savefile = CreateFileA(savePath, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL); 
+     if (savefile == INVALID_HANDLE_VALUE)
+     {
+@@ -577,9 +672,188 @@ void Platform_ReadFlash(u16 sectorNum, u32 offset, u8 *dest, u32 size)
+     CloseHandle(savefile);
+ }
+ 
++#define AUDIO_RATE 42060
++#define AUDIO_FRAMES 4907
++#define AUDIO_BUFFERS 4
++static HWAVEOUT sAudioOut;
++static WAVEHDR sAudioHdr[AUDIO_BUFFERS];
++static int16_t sAudioPcm[AUDIO_BUFFERS][AUDIO_FRAMES * 2];
++static int sAudioNext;
++static int sAudioCalls;
++static int sAudioDrops;
++
++
++#ifdef PORT_SOUND_SD
++static FILE *sAudioDump;
++static long sAudioDumpBytes;
++
++static void SoundDumpClose(void)
++{
++    unsigned char hdr[44];
++    unsigned long dataBytes = (unsigned long)sAudioDumpBytes;
++
++    if (sAudioDump == NULL)
++        return;
++    fseek(sAudioDump, 0, SEEK_SET);
++    memset(hdr, 0, sizeof(hdr));
++    memcpy(hdr, "RIFF", 4);
++    *(unsigned int *)&hdr[4] = (unsigned int)(dataBytes + 36);
++    memcpy(hdr + 8, "WAVEfmt ", 8);
++    *(unsigned int *)&hdr[16] = 16;
++    *(unsigned short *)&hdr[20] = 1;
++    *(unsigned short *)&hdr[22] = 2;
++    *(unsigned int *)&hdr[24] = AUDIO_RATE;
++    *(unsigned int *)&hdr[28] = AUDIO_RATE * 4;
++    *(unsigned short *)&hdr[32] = 4;
++    *(unsigned short *)&hdr[34] = 16;
++    memcpy(hdr + 36, "data", 4);
++    *(unsigned int *)&hdr[40] = (unsigned int)dataBytes;
++    fwrite(hdr, 1, sizeof(hdr), sAudioDump);
++    fclose(sAudioDump);
++    sAudioDump = NULL;
++}
++
++static void SoundDump(float *buf, int frames)
++{
++    int i;
++
++    if (sAudioDump == NULL)
++    {
++        const char *path = getenv("POKE_AUDIO_DUMP");
++        if (path == NULL)
++        {
++            sAudioDump = (FILE *)-1;
++            return;
++        }
++        sAudioDump = fopen(path, "wb");
++        if (sAudioDump == NULL)
++        {
++            sAudioDump = (FILE *)-1;
++            return;
++        }
++        {
++            unsigned char hdr[44];
++            memset(hdr, 0, sizeof(hdr));
++            memcpy(hdr, "RIFF", 4);
++            memcpy(hdr + 8, "WAVEfmt ", 8);
++            *(unsigned int *)&hdr[16] = 16;
++            *(unsigned short *)&hdr[20] = 1;
++            *(unsigned short *)&hdr[22] = 2;
++            *(unsigned int *)&hdr[24] = AUDIO_RATE;
++            *(unsigned int *)&hdr[28] = AUDIO_RATE * 4;
++            *(unsigned short *)&hdr[32] = 4;
++            *(unsigned short *)&hdr[34] = 16;
++            memcpy(hdr + 36, "data", 4);
++            fwrite(hdr, 1, sizeof(hdr), sAudioDump);
++        }
++        atexit(SoundDumpClose);
++    }
++    if (sAudioDump == (FILE *)-1)
++        return;
++
++    for (i = 0; i < frames; i++)
++    {
++        short l = (short)(buf[i * 2] * 32767.0f);
++        short r = (short)(buf[i * 2 + 1] * 32767.0f);
++        fwrite(&l, 2, 1, sAudioDump);
++        fwrite(&r, 2, 1, sAudioDump);
++        sAudioDumpBytes += 4;
++    }
++    fflush(sAudioDump);
++}
++#endif
++
+ void Platform_QueueAudio(float *audioBuffer, s32 samplesPerFrame)
+ {
+-    return;
++    int floats, frames, slot;
++    WAVEHDR *h;
++
++    if (audioBuffer == NULL || samplesPerFrame <= 0)
++        return;
++    if (sAudioOut == NULL)
++    {
++        WAVEFORMATEX fmt;
++        memset(&fmt, 0, sizeof(fmt));
++        fmt.wFormatTag = WAVE_FORMAT_PCM;
++        fmt.nChannels = 2;
++        fmt.nSamplesPerSec = AUDIO_RATE;
++        fmt.wBitsPerSample = 16;
++        fmt.nBlockAlign = 4;
++        fmt.nAvgBytesPerSec = AUDIO_RATE * 4;
++        if (waveOutOpen(&sAudioOut, WAVE_MAPPER, &fmt, 0, 0, CALLBACK_NULL) != MMSYSERR_NOERROR)
++        {
++            sAudioOut = NULL;
++            return;
++        }
++    }
++
++    floats = samplesPerFrame / (s32)sizeof(float);
++    frames = floats / 2;
++    if (frames <= 0)
++        return;
++    if (frames > AUDIO_FRAMES)
++        frames = AUDIO_FRAMES;
++
++    sAudioCalls++;
++    if (getenv("POKE_AUDIO_STATS") != NULL && (sAudioCalls % 240) == 0)
++    {
++        printf("AUDIO calls=%d dropped=%d\n", sAudioCalls, sAudioDrops);
++        fflush(stdout);
++    }
++
++#ifdef PORT_SOUND_SD
++    SoundDump(audioBuffer, frames);
++#endif
++
++    slot = sAudioNext;
++    h = &sAudioHdr[slot];
++    if (h->dwFlags & WHDR_PREPARED)
++    {
++        int waited = 0;
++
++        /* The game and the audio device run at the same average rate; wait for
++         * the oldest of the ring buffers instead of dropping a whole frame of
++         * audio (which would be an audible click/gap). */
++        while (!(h->dwFlags & WHDR_DONE) && waited < 100)
++        {
++            Sleep(1);
++            waited++;
++        }
++        if (!(h->dwFlags & WHDR_DONE))
++        {
++            sAudioDrops++;
++            return;
++        }
++        waveOutUnprepareHeader(sAudioOut, h, sizeof(*h));
++        memset(h, 0, sizeof(*h));
++    }
++
++    for (int i = 0; i < frames; i++)
++    {
++        int32_t li = (int32_t)(audioBuffer[i * 2 + 0] * 32767.0f);
++        int32_t ri = (int32_t)(audioBuffer[i * 2 + 1] * 32767.0f);
++        if (li > 32767) li = 32767;
++        else if (li < -32768) li = -32768;
++        if (ri > 32767) ri = 32767;
++        else if (ri < -32768) ri = -32768;
++        sAudioPcm[slot][i * 2 + 0] = (int16_t)li;
++        sAudioPcm[slot][i * 2 + 1] = (int16_t)ri;
++    }
++
++    h->lpData = (LPSTR)sAudioPcm[slot];
++    h->dwBufferLength = (DWORD)(frames * 4);
++    if (waveOutPrepareHeader(sAudioOut, h, sizeof(*h)) != MMSYSERR_NOERROR)
++    {
++        memset(h, 0, sizeof(*h));
++        return;
++    }
++    if (waveOutWrite(sAudioOut, h, sizeof(*h)) != MMSYSERR_NOERROR)
++    {
++        waveOutUnprepareHeader(sAudioOut, h, sizeof(*h));
++        memset(h, 0, sizeof(*h));
++        return;
++    }
++    sAudioNext = (slot + 1) % AUDIO_BUFFERS;
+ }
+ 
+ static void CloseSaveFile()
+@@ -796,4 +1070,11 @@ void SoftReset(u32 resetFlags)
+     ExitProcess(0);
+ }
+ 
+-#endif
+\ No newline at end of file
++#endif
++static u8 sWin32Settings[PLATFORM_SETTING_COUNT];
++u8 Platform_GetSetting(enum PlatformSetting setting) { return sWin32Settings[setting]; }
++void Platform_SetSetting(enum PlatformSetting setting, u8 value) { sWin32Settings[setting] = value; }
++void Platform_SaveSettings(void) { }
++u8 Platform_GetBorderBackgroundCount(void) { return 1; }
++u8 Platform_GetBorderBackground(void) { return 0; }
++void Platform_SetBorderBackground(u8 selection) { (void)selection; }
+diff --git a/src/pokemon.c b/src/pokemon.c
+index c3fb49ba7dd8f73339d2f30bc94005ca79346023..8e21b10d1d9d4f0b14a1fe934cc375ea9cc17998 100644
+--- a/src/pokemon.c
++++ b/src/pokemon.c
+@@ -1141,7 +1141,7 @@ static const u16 sHoennToNationalOrder[NUM_SPECIES - 1] =
+     HOENN_TO_NATIONAL(RAYQUAZA),
+     HOENN_TO_NATIONAL(JIRACHI),
+     HOENN_TO_NATIONAL(DEOXYS),
+-    HOENN_TO_NATIONAL(BULBASAUR), // Pokémon from here onwards are UNSEEN in the HoennDex.
++    HOENN_TO_NATIONAL(BULBASAUR), // Pok鑼卪on from here onwards are UNSEEN in the HoennDex.
+     HOENN_TO_NATIONAL(IVYSAUR),
+     HOENN_TO_NATIONAL(VENUSAUR),
+     HOENN_TO_NATIONAL(CHARMANDER),
+@@ -1854,7 +1854,7 @@ static const u8 sMonAnimationDelayTable[NUM_SPECIES - 1] =
+ #define PP_UP_SHIFTS(val)           val,        (val) << 2,        (val) << 4,        (val) << 6
+ #define PP_UP_SHIFTS_INV(val) (u8)~(val), (u8)~((val) << 2), (u8)~((val) << 4), (u8)~((val) << 6)
+ 
+-// PP Up bonuses are stored for a Pokémon as a single byte.
++// PP Up bonuses are stored for a Pok鑼卪on as a single byte.
+ // There are 2 bits (a value 0-3) for each move slot that
+ // represent how many PP Ups have been applied.
+ // The following arrays take a move slot id and return:
+@@ -2225,7 +2225,7 @@ void CreateBoxMon(struct BoxPokemon *boxMon, u16 species, u8 level, u8 fixedIV,
+         u32 shinyValue;
+         do
+         {
+-            // Choose random OT IDs until one that results in a non-shiny Pokémon
++            // Choose random OT IDs until one that results in a non-shiny Pok鑼卪on
+             value = Random32();
+             shinyValue = GET_SHINY_VALUE(value, personality);
+         } while (shinyValue < SHINY_ODDS);
+@@ -3173,7 +3173,7 @@ s32 CalculateBaseDamage(struct BattlePokemon *attacker, struct BattlePokemon *de
+         if (attackerHoldEffect == sHoldEffectToType[i][0]
+             && type == sHoldEffectToType[i][1])
+         {
+-            if (IS_TYPE_PHYSICAL(type))
++            if (IS_MOVE_PHYSICAL(move))
+                 attack = (attack * (attackerHoldEffectParam + 100)) / 100;
+             else
+                 spAttack = (spAttack * (attackerHoldEffectParam + 100)) / 100;
+@@ -3201,7 +3201,12 @@ s32 CalculateBaseDamage(struct BattlePokemon *attacker, struct BattlePokemon *de
+ 
+     // Apply abilities / field sports
+     if (defender->ability == ABILITY_THICK_FAT && (type == TYPE_FIRE || type == TYPE_ICE))
+-        spAttack /= 2;
++    {
++        if (IS_MOVE_PHYSICAL(move))
++            attack /= 2;
++        else
++            spAttack /= 2;
++    }
+     if (attacker->ability == ABILITY_HUSTLE)
+         attack = (150 * attack) / 100;
+     if (attacker->ability == ABILITY_PLUS && ABILITY_ON_FIELD2(ABILITY_MINUS))
+@@ -3225,11 +3230,7 @@ s32 CalculateBaseDamage(struct BattlePokemon *attacker, struct BattlePokemon *de
+     if (type == TYPE_BUG && attacker->ability == ABILITY_SWARM && attacker->hp <= (attacker->maxHP / 3))
+         gBattleMovePower = (150 * gBattleMovePower) / 100;
+ 
+-    // Self-destruct / Explosion cut defense in half
+-    if (gBattleMoves[gCurrentMove].effect == EFFECT_EXPLOSION)
+-        defense /= 2;
+-
+-    if (IS_TYPE_PHYSICAL(type))
++    if (IS_MOVE_PHYSICAL(move))
+     {
+         if (gCritMultiplier == 2)
+         {
+@@ -3284,7 +3285,7 @@ s32 CalculateBaseDamage(struct BattlePokemon *attacker, struct BattlePokemon *de
+     if (type == TYPE_MYSTERY)
+         damage = 0; // is ??? type. does 0 damage.
+ 
+-    if (IS_TYPE_SPECIAL(type))
++    if (IS_MOVE_SPECIAL(move))
+     {
+         if (gCritMultiplier == 2)
+         {
+@@ -4606,7 +4607,9 @@ void GetSpeciesName(u8 *name, u16 species)
+ {
+     s32 i;
+ 
+-    for (i = 0; i <= POKEMON_NAME_LENGTH; i++)
++    // POKEMON_NAME_LENGTH bytes + EOS; never write past the 11-byte buffer even
++    // when the localized species name is longer (Chinese names use 2-byte codes).
++    for (i = 0; i < POKEMON_NAME_LENGTH; i++)
+     {
+         if (species > NUM_SPECIES)
+             name[i] = gSpeciesNames[SPECIES_NONE][i];
+@@ -4724,7 +4727,7 @@ bool8 ExecuteTableBasedItemEffect(struct Pokemon *mon, u16 item, u8 partyIndex,
+     }                                                                                                   \
+ }
+ 
+-// Returns TRUE if the item has no effect on the Pokémon, FALSE otherwise
++// Returns TRUE if the item has no effect on the Pok鑼卪on, FALSE otherwise
+ bool8 PokemonUseItemEffects(struct Pokemon *mon, u16 item, u8 partyIndex, u8 moveIndex, bool8 usedByAI)
+ {
+     u32 dataUnsigned;
+@@ -5246,9 +5249,9 @@ bool8 PokemonUseItemEffects(struct Pokemon *mon, u16 item, u8 partyIndex, u8 mov
+ 
+                     case 5: // ITEM5_FRIENDSHIP_LOW
+                         // Changes to friendship are given differently depending on
+-                        // how much friendship the Pokémon already has.
+-                        // In general, Pokémon with lower friendship receive more,
+-                        // and Pokémon with higher friendship receive less.
++                        // how much friendship the Pok鑼卪on already has.
++                        // In general, Pok鑼卪on with lower friendship receive more,
++                        // and Pok鑼卪on with higher friendship receive less.
+                         if (GetMonData(mon, MON_DATA_FRIENDSHIP, NULL) < 100)
+                             UPDATE_FRIENDSHIP_FROM_ITEM();
+                         itemEffectParam++;
+@@ -6976,7 +6979,7 @@ static bool8 ShouldSkipFriendshipChange(void)
+ }
+ 
+ // The below functions are for the 'MonSpritesGfxManager', a method of allocating
+-// space for Pokémon sprites. These are only used for the summary screen Pokémon
++// space for Pok鑼卪on sprites. These are only used for the summary screen Pok鑼卪on
+ // sprites (unless gMonSpritesGfxPtr is in use), but were set up for more general use.
+ // Only the 'default' mode (MON_SPR_GFX_MODE_NORMAL) is used, which is set
+ // up to allocate 4 sprites using the battler sprite templates (gBattlerSpriteTemplates).
+diff --git a/src/strings.c b/src/strings.c
+index 04809327e44d0140b805caf39cdc1564b338dea9..5caf4e0f9f85f640c253b48d31ad5b96a84776cb 100644
+--- a/src/strings.c
++++ b/src/strings.c
+@@ -25,7 +25,9 @@ const u8 gText_MainMenuNewGame[] = _("NEW GAME");
+ const u8 gText_MainMenuContinue[] = _("CONTINUE");
+ const u8 gText_MainMenuOption[] = _("OPTION");
+ const u8 gText_Language[] = _("LANGUAGE");
+-const u8 gText_LanguageChinese[] = _("中文");
++// 中文 in the game's 2-byte Chinese encoding; the charmap CJK entries use a different
++// 3-byte form that the runtime font cannot decode.
++const u8 gText_LanguageChinese[] = {0xF1, 0x1B, 0xF6, 0x87, 0xFF};
+ const u8 gText_LanguageEnglish[] = _("English");
+ const u8 gText_MainMenuMysteryGift[] = _("MYSTERY GIFT");
+ const u8 gText_MainMenuMysteryGift2[] = _("MYSTERY GIFT");
+diff --git a/src/stub.c b/src/stub.c
+index e3c839d498dcc0783fcaca2f09bd21de702d5381..66712363335e69a04218d2456fce0fa9e48ad1e3 100644
+--- a/src/stub.c
++++ b/src/stub.c
+@@ -8,7 +8,9 @@
+ #define STUB_FUNC_QUIET(func) func {}
+ #define STUB_FUNC_QUIET_BLOCK(func, block) func { block }
+ 
++#ifndef PORT_LINK_TRANSPORT
+ STUB_FUNC_QUIET_BLOCK(bool8 HandleLinkConnection(), return 0;)
++#endif
+ STUB_FUNC_QUIET(void Task_InitUnionRoom())
+ STUB_FUNC(int MultiBoot(struct MultiBootParam *mp))
+ STUB_FUNC(void RegisterRamReset(u32 resetFlags))
+diff --git a/src/text.c b/src/text.c
+index cefc2d849b8a8bd785db9a4b49daad2421046ee9..610851df09ba1ae80872c6cbef7739a38c7e47a7 100644
+--- a/src/text.c
++++ b/src/text.c
+@@ -1513,6 +1513,7 @@ u8 CopyLocalizedStringWithLineBreaks(u8 *dst, u32 dstSize, const u8 *src, u8 fon
+ 
+ s32 GetStringWidth(u8 fontId, const u8 *str, s16 letterSpacing)
+ {
++
+     bool8 isJapanese;
+     int minGlyphWidth;
+     u32 (*func)(u16 fontId, bool32 isJapanese);
+@@ -1565,6 +1566,8 @@ s32 GetStringWidth(u8 fontId, const u8 *str, s16 letterSpacing)
+         case CHAR_DYNAMIC:
+             if (bufferPointer == NULL)
+                 bufferPointer = DynamicPlaceholderTextUtil_GetPlaceholderPtr(*++str);
++            if (bufferPointer == NULL)
++                return width;
+             while (*bufferPointer != EOS)
+             {
+                 glyphWidth = func(*bufferPointer++, isJapanese);
+diff --git a/src/trade.c b/src/trade.c
+index e07e418d1add4b6c1168e73342cb355b64825cfd..ba30191b64240efe3d6e1ff2fb0ab53489956e5a 100644
+--- a/src/trade.c
++++ b/src/trade.c
+@@ -1,3 +1,4 @@
++#include <stdlib.h>
+ #include "global.h"
+ #include "malloc.h"
+ #include "battle_anim.h"
+@@ -50,6 +51,53 @@
+ #include "constants/rgb.h"
+ #include "constants/songs.h"
+ #include "constants/union_room.h"
++#include "trade_debug.h"
++
++#ifdef PORT_LINK_TRANSPORT
++#include "port_link.h"
++static bool8 sTradeSyncMenu;
++static uint16_t sTradeSyncId;
++#endif
++
++#if TRADE_DEBUG_LOG
++static const char *TradeDebugCmdName(u16 cmd)
++{
++    switch (cmd)
++    {
++    case LINKCMD_READY_TO_TRADE:       return "READY_TO_TRADE";
++    case LINKCMD_READY_FINISH_TRADE:   return "READY_FINISH_TRADE";
++    case LINKCMD_INIT_BLOCK:           return "INIT_BLOCK";
++    case LINKCMD_READY_CANCEL_TRADE:   return "READY_CANCEL_TRADE";
++    case LINKCMD_START_TRADE:          return "START_TRADE";
++    case LINKCMD_CONFIRM_FINISH_TRADE: return "CONFIRM_FINISH_TRADE";
++    case LINKCMD_SET_MONS_TO_TRADE:    return "SET_MONS_TO_TRADE";
++    case LINKCMD_SELECT_PARTNER_MON:   return "SELECT_PARTNER_MON";
++    case LINKCMD_PLAYER_CANCEL_TRADE:  return "PLAYER_CANCEL_TRADE";
++    case LINKCMD_REQUEST_CANCEL:       return "REQUEST_CANCEL";
++    case LINKCMD_BOTH_CANCEL_TRADE:    return "BOTH_CANCEL_TRADE";
++    case LINKCMD_PARTNER_CANCEL_TRADE: return "PARTNER_CANCEL_TRADE";
++    case LINKCMD_NONE:                 return "NONE";
++    default:                           return "?";
++    }
++}
++
++static void TradeDebugLogParty(const char *tag)
++{
++    int i;
++
++    TDBG("PARTY %s ownCount=%u enemyCount=%u",
++         tag, (unsigned)gPlayerPartyCount, (unsigned)gEnemyPartyCount);
++    for (i = 0; i < PARTY_SIZE; i++)
++    {
++        TDBG("PARTY %s slot=%d ownSpecies=%u ownPid=%08X enemySpecies=%u enemyPid=%08X",
++             tag, i,
++             (unsigned)GetMonData(&gPlayerParty[i], MON_DATA_SPECIES, NULL),
++             (unsigned)GetMonData(&gPlayerParty[i], MON_DATA_PERSONALITY, NULL),
++             (unsigned)GetMonData(&gEnemyParty[i], MON_DATA_SPECIES, NULL),
++             (unsigned)GetMonData(&gEnemyParty[i], MON_DATA_PERSONALITY, NULL));
++    }
++}
++#endif
+ 
+ // IDs for RunTradeMenuCallback
+ enum {
+@@ -71,6 +119,7 @@ enum {
+     CB_UNUSED_CLOSE_MSG,
+     CB_WAIT_TO_START_RFU_TRADE,
+     CB_PARTNER_MON_INVALID,
++    CB_SELECTED_PARTNER_MON,
+     CB_IDLE = 100,
+ };
+ 
+@@ -197,7 +246,8 @@ static EWRAM_DATA struct {
+     u8 partnerSelectStatus;
+     u8 playerConfirmStatus;
+     u8 partnerConfirmStatus;
+-    u8 filler_7C[2];
++    u8 partnerCursorSpriteId;
++    u8 filler_7D;
+     u8 partnerCursorPosition;
+     u16 linkData[20];
+     u8 timer;
+@@ -267,6 +317,9 @@ static bool8 BufferTradeParties(void);
+ static void CB1_UpdateLink(void);
+ static void RunTradeMenuCallback(void);
+ static void SetSelectedMon(u8);
++static void OpenTradeMonActionMenu(u8 callbackId);
++static void UpdatePartnerCursorSprite(void);
++static void CB_ProcessSelectedPartnerMonInput(void);
+ static void DrawSelectedMonScreen(u8);
+ static u8 GetMonNicknameWidth(u8 *, u8, u8);
+ static void BufferMovesString(u8 *, u8, u8);
+@@ -335,7 +388,15 @@ static bool8 SendLinkData(const void *linkData, u32 size)
+ 
+ static void RequestLinkData(u8 type)
+ {
++#ifdef PORT_LINK_TRANSPORT
++    if (!SendBlockRequest(type))
++    {
++        printf("[TRADE] SendBlockRequest(%u) failed (gLinkCallback active)\n", (unsigned)type);
++        fflush(stdout);
++    }
++#else
+     SendBlockRequest(type);
++#endif
+ }
+ 
+ static bool32 IsLinkTradeTaskFinished(void)
+@@ -437,14 +498,35 @@ static void InitTradeMenu(void)
+ 
+ void CB2_StartCreateTradeMenu(void)
+ {
++#if TRADE_DEBUG_LOG
++    TDBG("MENU start rcv=%d flags=%02X", (int)gReceivedRemoteLinkPlayers, (unsigned)GetBlockReceivedStatus());
++#endif
+     SetMainCallback2(CB2_CreateTradeMenu);
+     gMain.callback1 = NULL;
+     gEnemyPartyCount = 0;
++#ifdef PORT_LINK_TRANSPORT
++    sTradeSyncMenu = FALSE;
++#endif
+ }
+ 
+ static void CB2_CreateTradeMenu(void)
+ {
+     int i;
++#ifdef PORT_LINK_TRANSPORT
++    {
++        static u8 sLast;
++        if (gMain.state != sLast)
++        {
++            sLast = gMain.state;
++            printf("[TRADE] create state=%u rcv=%d flags=%u complete=%d id=%u\n",
++                   (unsigned)gMain.state, (int)gReceivedRemoteLinkPlayers,
++                   (unsigned)GetBlockReceivedStatus(),
++                   (int)IsLinkPlayerDataExchangeComplete(),
++                   (unsigned)GetMultiplayerId());
++            fflush(stdout);
++        }
++    }
++#endif
+     struct SpriteTemplate temp;
+     u8 id;
+     u32 xPos;
+@@ -544,10 +626,44 @@ static void CB2_CreateTradeMenu(void)
+         }
+         else
+         {
+-            gMain.state++;
++#ifdef PORT_LINK_TRANSPORT
++            sTradeSyncMenu = PortLink_TradeSyncSupported();
++#if TRADE_DEBUG_LOG
++            TDBG("TRADE SYNC support=%d", (int)sTradeSyncMenu);
++#endif
++            if (sTradeSyncMenu)
++            {
++                ResetBlockReceivedFlags();
++                sTradeSyncId = PortLink_TradeSyncBegin();
++#if TRADE_DEBUG_LOG
++                TDBG("TRADE SYNC pre begin id=%u", (unsigned)sTradeSyncId);
++#endif
++                gMain.state = 60;
++            }
++            else
++#endif
++            {
++                gMain.state++;
++            }
+         }
+         break;
+     case 6:
++#ifdef PORT_LINK_TRANSPORT
++        {
++            static u8 sLastBuf;
++            static u8 sLastFlags;
++            u8 flags = GetBlockReceivedStatus();
++
++            if (sTradeMenu->bufferPartyState != sLastBuf || flags != sLastFlags)
++            {
++                sLastBuf = sTradeMenu->bufferPartyState;
++                sLastFlags = flags;
++                printf("[TRADE] buffer=%u flags=%u\n",
++                       (unsigned)sTradeMenu->bufferPartyState, (unsigned)flags);
++                fflush(stdout);
++            }
++        }
++#endif
+         if (BufferTradeParties())
+         {
+             SaveTradeGiftRibbons();
+@@ -646,6 +762,7 @@ static void CB2_CreateTradeMenu(void)
+         }
+ 
+         sTradeMenu->cursorSpriteId = CreateSprite(&sSpriteTemplate_Cursor, sTradeMonSpriteCoords[0][0] * 8 + 32, sTradeMonSpriteCoords[0][1] * 8, 2);
++        sTradeMenu->partnerCursorSpriteId = 0xFF;
+         sTradeMenu->cursorPosition = 0;
+         gMain.state++;
+         rbox_fill_rectangle(0);
+@@ -693,10 +810,44 @@ static void CB2_CreateTradeMenu(void)
+     case 22:
+         if (!gPaletteFade.active)
+         {
++#ifdef PORT_LINK_TRANSPORT
++            if (sTradeSyncMenu)
++            {
++                sTradeSyncId = PortLink_TradeSyncBegin();
++#if TRADE_DEBUG_LOG
++                TDBG("TRADE SYNC post begin id=%u", (unsigned)sTradeSyncId);
++#endif
++                gMain.state = 62;
++            }
++            else
++#endif
++            {
++                gMain.callback1 = CB1_UpdateLink;
++                SetMainCallback2(CB2_TradeMenu);
++            }
++        }
++        break;
++#ifdef PORT_LINK_TRANSPORT
++    case 60:
++        if (PortLink_TradeSyncReady(sTradeSyncId))
++        {
++#if TRADE_DEBUG_LOG
++            TDBG("TRADE SYNC pre ready id=%u", (unsigned)sTradeSyncId);
++#endif
++            gMain.state = 6;
++        }
++        break;
++    case 62:
++        if (PortLink_TradeSyncReady(sTradeSyncId))
++        {
++#if TRADE_DEBUG_LOG
++            TDBG("TRADE SYNC post ready id=%u", (unsigned)sTradeSyncId);
++#endif
+             gMain.callback1 = CB1_UpdateLink;
+             SetMainCallback2(CB2_TradeMenu);
+         }
+         break;
++#endif
+     }
+ 
+     RunTextPrinters();
+@@ -844,6 +995,8 @@ static void CB2_ReturnToTradeMenu(void)
+         sTradeMenu->cursorSpriteId = CreateSprite(&sSpriteTemplate_Cursor,
+                                                      sTradeMonSpriteCoords[sTradeMenu->cursorPosition][0] * 8 + 32,
+                                                      sTradeMonSpriteCoords[sTradeMenu->cursorPosition][1] * 8, 2);
++        sTradeMenu->partnerCursorSpriteId = 0xFF;
++        UpdatePartnerCursorSprite();
+         gMain.state = 16;
+         break;
+     case 16:
+@@ -970,6 +1123,35 @@ static void CB2_TradeMenu(void)
+     AnimateSprites();
+     BuildOamBuffer();
+     UpdatePaletteFade();
++#if TRADE_DEBUG_LOG
++    {
++        static u8 sLastCb = 0xFF;
++        static u8 sLastPs = 0xFF;
++        static u8 sLastPp = 0xFF;
++        static u8 sLastCs = 0xFF;
++        static u8 sLastCp = 0xFF;
++
++        if (sTradeMenu->callbackId != sLastCb
++         || sTradeMenu->playerSelectStatus != sLastPs
++         || sTradeMenu->partnerSelectStatus != sLastPp
++         || sTradeMenu->playerConfirmStatus != sLastCs
++         || sTradeMenu->partnerConfirmStatus != sLastCp)
++        {
++            TDBG("CB cb=%u ps=%u pp=%u cs=%u cp=%u flags=%02X",
++                 (unsigned)sTradeMenu->callbackId,
++                 (unsigned)sTradeMenu->playerSelectStatus,
++                 (unsigned)sTradeMenu->partnerSelectStatus,
++                 (unsigned)sTradeMenu->playerConfirmStatus,
++                 (unsigned)sTradeMenu->partnerConfirmStatus,
++                 (unsigned)GetBlockReceivedStatus());
++            sLastCb = sTradeMenu->callbackId;
++            sLastPs = sTradeMenu->playerSelectStatus;
++            sLastPp = sTradeMenu->partnerSelectStatus;
++            sLastCs = sTradeMenu->playerConfirmStatus;
++            sLastCp = sTradeMenu->partnerConfirmStatus;
++        }
++    }
++#endif
+ }
+ 
+ static void LoadTradeBgGfx(u8 state)
+@@ -1053,6 +1235,21 @@ static bool8 BufferTradeParties(void)
+     int i;
+     struct Pokemon *mon;
+ 
++#if TRADE_DEBUG_LOG
++    {
++        static u8 sLastState = 0xFF;
++
++        if (sTradeMenu->bufferPartyState != sLastState)
++        {
++            TDBG("PARTY entering state=%u flags=%02X timer=%u",
++                 (unsigned)sTradeMenu->bufferPartyState,
++                 (unsigned)GetBlockReceivedStatus(),
++                 (unsigned)sTradeMenu->timer);
++            sLastState = sTradeMenu->bufferPartyState;
++        }
++    }
++#endif
++
+     switch (sTradeMenu->bufferPartyState)
+     {
+     case 0:
+@@ -1070,14 +1267,29 @@ static bool8 BufferTradeParties(void)
+             }
+             else
+             {
++#if TRADE_DEBUG_LOG
++#ifdef PORT_LINK_TRANSPORT
++                if (sTradeSyncMenu)
++                    TDBG("PARTY state1 preserving flags=%02X", (unsigned)_GetBlockReceivedStatus());
++                else
++#endif
++                    TDBG("PARTY state1 clearing flags=%02X", (unsigned)_GetBlockReceivedStatus());
++#endif
++#ifdef PORT_LINK_TRANSPORT
++                if (!sTradeSyncMenu)
++#endif
+                 TradeResetReceivedFlags();
+                 sTradeMenu->bufferPartyState++;
+             }
+         }
+         break;
+     case 3:
++#ifdef PORT_LINK_TRANSPORT
++        RequestLinkData(BLOCK_REQ_SIZE_200);
++#else
+         if (id == 0)
+             RequestLinkData(BLOCK_REQ_SIZE_200);
++#endif
+         sTradeMenu->bufferPartyState++;
+         break;
+     case 4:
+@@ -1093,8 +1305,12 @@ static bool8 BufferTradeParties(void)
+         sTradeMenu->bufferPartyState++;
+         break;
+     case 7:
++#ifdef PORT_LINK_TRANSPORT
++        RequestLinkData(BLOCK_REQ_SIZE_200);
++#else
+         if (id == 0)
+             RequestLinkData(BLOCK_REQ_SIZE_200);
++#endif
+         sTradeMenu->bufferPartyState++;
+         break;
+     case 8:
+@@ -1110,8 +1326,12 @@ static bool8 BufferTradeParties(void)
+         sTradeMenu->bufferPartyState++;
+         break;
+     case 11:
++#ifdef PORT_LINK_TRANSPORT
++        RequestLinkData(BLOCK_REQ_SIZE_200);
++#else
+         if (id == 0)
+             RequestLinkData(BLOCK_REQ_SIZE_200);
++#endif
+         sTradeMenu->bufferPartyState++;
+         break;
+     case 12:
+@@ -1127,8 +1347,12 @@ static bool8 BufferTradeParties(void)
+         sTradeMenu->bufferPartyState++;
+         break;
+     case 15:
++#ifdef PORT_LINK_TRANSPORT
++        RequestLinkData(BLOCK_REQ_SIZE_220);
++#else
+         if (id == 0)
+             RequestLinkData(BLOCK_REQ_SIZE_220);
++#endif
+         sTradeMenu->bufferPartyState++;
+         break;
+     case 16:
+@@ -1144,8 +1368,12 @@ static bool8 BufferTradeParties(void)
+         sTradeMenu->bufferPartyState++;
+         break;
+     case 19:
++#ifdef PORT_LINK_TRANSPORT
++        RequestLinkData(BLOCK_REQ_SIZE_40);
++#else
+         if (id == 0)
+             RequestLinkData(BLOCK_REQ_SIZE_40);
++#endif
+         sTradeMenu->bufferPartyState++;
+         break;
+     case 20:
+@@ -1157,6 +1385,16 @@ static bool8 BufferTradeParties(void)
+         }
+         break;
+     case 21:
++#ifdef PORT_LINK_TRANSPORT
++        /* The custom protocol partner supplies raw Pokemon data; recalculate
++         * the party stats with the game's own species table. */
++        for (i = 0; i < PARTY_SIZE; i++)
++        {
++            if (GetMonData(&gEnemyParty[i], MON_DATA_SPECIES, NULL) != SPECIES_NONE
++             && !GetMonData(&gEnemyParty[i], MON_DATA_IS_EGG, NULL))
++                CalculateMonStats(&gEnemyParty[i]);
++        }
++#endif
+         for (i = 0, mon = gEnemyParty; i < PARTY_SIZE; mon++, i++)
+         {
+             u8 name[POKEMON_NAME_LENGTH + 1];
+@@ -1173,6 +1411,9 @@ static bool8 BufferTradeParties(void)
+                 }
+             }
+         }
++#if TRADE_DEBUG_LOG
++        TradeDebugLogParty("menu-ready");
++#endif
+         return TRUE;
+     // Delay until next state
+     case 2:
+@@ -1198,6 +1439,14 @@ static void PrintIsThisTradeOkay(void)
+ 
+ static void Leader_ReadLinkBuffer(u8 mpId, u8 status)
+ {
++#if TRADE_DEBUG_LOG
++    if (status & 1)
++        TDBG("RX LEAD[0] %s(%04X) arg=%u", TradeDebugCmdName(gBlockRecvBuffer[0][0]),
++             (unsigned)gBlockRecvBuffer[0][0], (unsigned)gBlockRecvBuffer[0][1]);
++    if (status & 2)
++        TDBG("RX LEAD[1] %s(%04X) arg=%u", TradeDebugCmdName(gBlockRecvBuffer[1][0]),
++             (unsigned)gBlockRecvBuffer[1][0], (unsigned)gBlockRecvBuffer[1][1]);
++#endif
+     if (status & 1)
+     {
+         switch (gBlockRecvBuffer[0][0])
+@@ -1242,6 +1491,14 @@ static void Leader_ReadLinkBuffer(u8 mpId, u8 status)
+ 
+ static void Follower_ReadLinkBuffer(u8 mpId, u8 status)
+ {
++#if TRADE_DEBUG_LOG
++    if (status & 1)
++        TDBG("RX FOL[0] %s(%04X) arg=%u", TradeDebugCmdName(gBlockRecvBuffer[0][0]),
++             (unsigned)gBlockRecvBuffer[0][0], (unsigned)gBlockRecvBuffer[0][1]);
++    if (status & 2)
++        TDBG("RX FOL[1] ignored %04X arg=%u", (unsigned)gBlockRecvBuffer[1][0],
++             (unsigned)gBlockRecvBuffer[1][1]);
++#endif
+     if (status & 1)
+     {
+         switch (gBlockRecvBuffer[0][0])
+@@ -1448,6 +1705,43 @@ static void SetReadyToTrade(void)
+     }
+ }
+ 
++static void OpenTradeMonActionMenu(u8 callbackId)
++{
++    DrawTextBorderOuter(1, 1, 14);
++    FillWindowPixelBuffer(1, PIXEL_FILL(1));
++    PrintMenuTable(1, ARRAY_COUNT(sSelectTradeMonActions), sSelectTradeMonActions);
++    InitMenuInUpperLeftCornerNormal(1, ARRAY_COUNT(sSelectTradeMonActions), 0);
++    PutWindowTilemap(1);
++    CopyWindowToVram(1, COPYWIN_FULL);
++    sTradeMenu->callbackId = callbackId;
++}
++
++static void UpdatePartnerCursorSprite(void)
++{
++    u8 pos = sTradeMenu->partnerCursorPosition;
++
++    if (pos >= PARTY_SIZE && pos < PARTY_SIZE * 2)
++    {
++        s16 x = sTradeMonSpriteCoords[pos][0] * 8 + 32;
++        s16 y = sTradeMonSpriteCoords[pos][1] * 8;
++
++        if (sTradeMenu->partnerCursorSpriteId == 0xFF)
++        {
++            sTradeMenu->partnerCursorSpriteId = CreateSprite(&sSpriteTemplate_Cursor, x, y, 2);
++        }
++        else
++        {
++            gSprites[sTradeMenu->partnerCursorSpriteId].x = x;
++            gSprites[sTradeMenu->partnerCursorSpriteId].y = y;
++            gSprites[sTradeMenu->partnerCursorSpriteId].invisible = FALSE;
++        }
++    }
++    else if (sTradeMenu->partnerCursorSpriteId != 0xFF)
++    {
++        gSprites[sTradeMenu->partnerCursorSpriteId].invisible = TRUE;
++    }
++}
++
+ static void CB_ProcessMenuInput(void)
+ {
+     if (JOY_REPEAT(DPAD_UP))
+@@ -1466,19 +1760,25 @@ static void CB_ProcessMenuInput(void)
+         if (sTradeMenu->cursorPosition < PARTY_SIZE)
+         {
+             // Selected Pokémon in player's party
+-            DrawTextBorderOuter(1, 1, 14);
+-            FillWindowPixelBuffer(1, PIXEL_FILL(1));
+-            PrintMenuTable(1, ARRAY_COUNT(sSelectTradeMonActions), sSelectTradeMonActions);
+-            InitMenuInUpperLeftCornerNormal(1, ARRAY_COUNT(sSelectTradeMonActions), 0);
+-            PutWindowTilemap(1);
+-            CopyWindowToVram(1, COPYWIN_FULL);
+-            sTradeMenu->callbackId = CB_SELECTED_MON;
++            OpenTradeMonActionMenu(CB_SELECTED_MON);
+         }
+         else if (sTradeMenu->cursorPosition < PARTY_SIZE * 2)
+         {
+             // Selected Pokémon in partner's party
+-            BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);
+-            sTradeMenu->callbackId = CB_SHOW_MON_SUMMARY;
++#ifdef PORT_LINK_TRANSPORT
++            if (GetMultiplayerId() == 1
++             && gLinkPlayers[GetMultiplayerId() ^ 1].trainerId == PORT_BOT_TRAINER_ID)
++            {
++                // The trade bot is the link leader: let the local player pick
++                // which of the bot's Pokémon the bot will offer.
++                OpenTradeMonActionMenu(CB_SELECTED_PARTNER_MON);
++            }
++            else
++#endif
++            {
++                BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);
++                sTradeMenu->callbackId = CB_SHOW_MON_SUMMARY;
++            }
+         }
+         else if (sTradeMenu->cursorPosition == PARTY_SIZE * 2)
+         {
+@@ -1538,6 +1838,47 @@ static void CB_ProcessSelectedMonInput(void)
+     }
+ }
+ 
++static void CB_ProcessSelectedPartnerMonInput(void)
++{
++    switch (Menu_ProcessInputNoWrap())
++    {
++    case MENU_B_PRESSED:
++        PlaySE(SE_SELECT);
++        RedrawChooseAPokemonWindow();
++        break;
++    case MENU_NOTHING_CHOSEN:
++        break;
++    case 0: // Summary
++        BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);
++        sTradeMenu->callbackId = CB_SHOW_MON_SUMMARY;
++        break;
++    case 1: // Tell the bot to offer this partner Pokémon
++        sTradeMenu->partnerCursorPosition = sTradeMenu->cursorPosition;
++        SetLinkData(LINKCMD_SELECT_PARTNER_MON, sTradeMenu->cursorPosition - PARTY_SIZE);
++        PlaySE(SE_SELECT);
++        RedrawChooseAPokemonWindow();
++        {
++            u8 i;
++            u8 newCursor = 0;
++
++            for (i = 0; i < PARTY_SIZE; i++)
++            {
++                if (sTradeMenu->optionsActive[i])
++                {
++                    newCursor = i;
++                    break;
++                }
++            }
++            sTradeMenu->cursorPosition = newCursor;
++            StartSpriteAnim(&gSprites[sTradeMenu->cursorSpriteId], CURSOR_ANIM_NORMAL);
++            gSprites[sTradeMenu->cursorSpriteId].x = sTradeMonSpriteCoords[newCursor][0] * 8 + 32;
++            gSprites[sTradeMenu->cursorSpriteId].y = sTradeMonSpriteCoords[newCursor][1] * 8;
++        }
++        UpdatePartnerCursorSprite();
++        break;
++    }
++}
++
+ static void CB_ChooseMonAfterButtonPress(void)
+ {
+     if (JOY_NEW(A_BUTTON) || JOY_NEW(B_BUTTON))
+@@ -1660,7 +2001,12 @@ static void RestoreNicknamesCoveredByYesNo(void)
+ 
+ static void CB_ProcessCancelTradeInput(void)
+ {
+-    switch (Menu_ProcessInputNoWrapClearOnChoose())
++    s8 input = Menu_ProcessInputNoWrapClearOnChoose();
++
++#if TRADE_DEBUG_LOG
++    TDBG("CANCEL_MENU input=%d", (int)input);
++#endif
++    switch (input)
+     {
+     case 0: // YES, Cancel
+         PrintTradeMessage(MSG_WAITING_FOR_FRIEND);
+@@ -1690,6 +2036,9 @@ static void CB_SetSelectedMons(void)
+ 
+ static void CB_PrintIsThisTradeOkay(void)
+ {
++    if (sTradeMenu->partnerCursorSpriteId != 0xFF)
++        gSprites[sTradeMenu->partnerCursorSpriteId].invisible = TRUE;
++
+     if (sTradeMenu->drawSelectedMonState[TRADE_PLAYER] == DRAW_SELECTED_FINISH
+      && sTradeMenu->drawSelectedMonState[TRADE_PARTNER] == DRAW_SELECTED_FINISH)
+     {
+@@ -1734,6 +2083,10 @@ static void CB_HandleTradeCanceled(void)
+ 
+ static void CB_InitExitCanceledTrade(void)
+ {
++#if TRADE_DEBUG_LOG
++    TDBG("EXIT_CANCELED init fade=%d rcv=%d",
++         (int)gPaletteFade.active, (int)gReceivedRemoteLinkPlayers);
++#endif
+     if (!gPaletteFade.active)
+     {
+         if (gWirelessCommType)
+@@ -1798,6 +2151,9 @@ static void RunTradeMenuCallback(void)
+     case CB_SELECTED_MON:
+         CB_ProcessSelectedMonInput();
+         break;
++    case CB_SELECTED_PARTNER_MON:
++        CB_ProcessSelectedPartnerMonInput();
++        break;
+     case CB_SHOW_MON_SUMMARY:
+         CB_ShowTradeMonSummaryScreen();
+         break;
+@@ -2188,6 +2544,12 @@ static void DoQueuedActions(void)
+                 switch (sTradeMenu->queuedActions[i].actionId)
+                 {
+                 case QUEUE_SEND_DATA:
++#if TRADE_DEBUG_LOG
++                    TDBG("SEND %s(%04X) arg=%u",
++                         TradeDebugCmdName(sTradeMenu->linkData[0]),
++                         (unsigned)sTradeMenu->linkData[0],
++                         (unsigned)sTradeMenu->linkData[1]);
++#endif
+                     SendLinkData(sTradeMenu->linkData, 20);
+                     break;
+                 case QUEUE_STANDBY:
+@@ -2219,6 +2581,15 @@ static void DoQueuedActions(void)
+ 
+ static void PrintTradeMessage(u8 messageId)
+ {
++#if TRADE_DEBUG_LOG
++    if (messageId == MSG_WAITING_FOR_FRIEND)
++        TDBG("PRINT waiting-for-friend cb=%u ps=%u pp=%u",
++             (unsigned)sTradeMenu->callbackId,
++             (unsigned)sTradeMenu->playerSelectStatus,
++             (unsigned)sTradeMenu->partnerSelectStatus);
++    else if (messageId == MSG_CANCELED)
++        TDBG("PRINT canceled cb=%u", (unsigned)sTradeMenu->callbackId);
++#endif
+     FillWindowPixelBuffer(0, PIXEL_FILL(1));
+     AddTextPrinterParameterized(0, FONT_NORMAL, sMessages[messageId], 0, 1, TEXT_SKIP_DRAW, NULL);
+     DrawTextBorderOuter(0, 20, 12);
+@@ -2757,6 +3128,11 @@ static void ClearLinkTimeoutTimer(void)
+ 
+ static void CheckForLinkTimeout(void)
+ {
++#ifdef PORT_LINK_TRANSPORT
++    /* No GBA key-exchange heartbeat; the custom block protocol has its own
++     * liveness via TCP/UART, so don't raise the 300-frame link timeout. */
++    return;
++#endif
+     if (sTradeAnim->linkTimeoutZero1 == sTradeAnim->linkTimeoutZero2)
+         sTradeAnim->linkTimeoutTimer++;
+     else
+@@ -2826,14 +3202,28 @@ static void LoadTradeMonPic(u8 whichParty, u8 state)
+ 
+ void CB2_LinkTrade(void)
+ {
++#ifdef PORT_LINK_TRANSPORT
++    if (getenv("POKE_LINK_DEBUG") != NULL)
++    {
++        static u8 sLast2;
++        if (gMain.state != sLast2)
++        {
++            sLast2 = gMain.state;
++            printf("[TRADE] link state=%u\n", (unsigned)gMain.state);
++            fflush(stdout);
++        }
++    }
++#endif
+     switch (gMain.state)
+     {
+     case 0:
++#ifndef PORT_LINK_TRANSPORT
+         if (!gReceivedRemoteLinkPlayers)
+         {
+             gLinkType = LINKTYPE_TRADE_DISCONNECTED;
+             CloseLink();
+         }
++#endif
+         sTradeAnim = AllocZeroed(sizeof(*sTradeAnim));
+         AllocateMonSpritesGfx();
+         ResetTasks();
+@@ -2856,6 +3246,12 @@ void CB2_LinkTrade(void)
+         sTradeAnim->alpha = 0;
+         break;
+     case 1:
++#ifdef PORT_LINK_TRANSPORT
++        sTradeAnim->isCableTrade = TRUE;
++        OpenLink();
++        gMain.state++;
++        sTradeAnim->timer = 0;
++#else
+         if (!gReceivedRemoteLinkPlayers)
+         {
+             sTradeAnim->isCableTrade = TRUE;
+@@ -2867,6 +3263,7 @@ void CB2_LinkTrade(void)
+         {
+             gMain.state = 4;
+         }
++#endif
+         break;
+     case 2:
+         if (++sTradeAnim->timer > 60)
+@@ -3102,19 +3499,28 @@ static void TryEnableNationalDexFromLinkPartner(void)
+ static void TradeMons(u8 playerPartyIdx, u8 partnerPartyIdx)
+ {
+     u8 friendship;
+-
+     struct Pokemon *playerMon = &gPlayerParty[playerPartyIdx];
+     u16 playerMail = GetMonData(playerMon, MON_DATA_MAIL);
+ 
+     struct Pokemon *partnerMon = &gEnemyParty[partnerPartyIdx];
+     u16 partnerMail = GetMonData(partnerMon, MON_DATA_MAIL);
+ 
++#if TRADE_DEBUG_LOG
++    TDBG("SWAP indices player=%u partner=%u ownCount=%u enemyCount=%u",
++         (unsigned)playerPartyIdx, (unsigned)partnerPartyIdx,
++         (unsigned)gPlayerPartyCount, (unsigned)gEnemyPartyCount);
++#endif
+     // The mail attached to the sent Pokémon no longer exists in your file.
+     if (playerMail != MAIL_NONE)
+         ClearMail(&gSaveBlock1Ptr->mail[playerMail]);
+ 
+     SWAP(*playerMon, *partnerMon, sTradeAnim->tempMon);
+ 
++#ifdef PORT_LINK_TRANSPORT
++    if (!GetMonData(playerMon, MON_DATA_IS_EGG, NULL))
++        CalculateMonStats(playerMon);
++#endif
++
+     // By default, a Pokémon received from a trade will have 70 Friendship.
+     // Eggs use Friendship to track egg cycles, so don't set this on Eggs.
+     friendship = 70;
+@@ -3127,6 +3533,9 @@ static void TradeMons(u8 playerPartyIdx, u8 partnerPartyIdx)
+     UpdatePokedexForReceivedMon(playerPartyIdx);
+     if (gReceivedRemoteLinkPlayers)
+         TryEnableNationalDexFromLinkPartner();
++#if TRADE_DEBUG_LOG
++    TradeDebugLogParty("post-swap");
++#endif
+ }
+ 
+ static void HandleLinkDataSend(void)
+@@ -3136,6 +3545,11 @@ static void HandleLinkDataSend(void)
+     case 1:
+         if (IsLinkTaskFinished())
+         {
++#if TRADE_DEBUG_LOG
++            TDBG("FIN SEND %s(%04X)",
++                 TradeDebugCmdName(sTradeAnim->linkData[0]),
++                 (unsigned)sTradeAnim->linkData[0]);
++#endif
+             SendBlock(BitmaskAllOtherLinkPlayers(), sTradeAnim->linkData, sizeof(sTradeAnim->linkData));
+             sTradeAnim->scheduleLinkTransfer++;
+         }
+@@ -3893,6 +4307,7 @@ static bool8 DoTradeAnim_Cable(void)
+                 Free(GetBgTilemapBuffer(1));
+                 Free(GetBgTilemapBuffer(0));
+                 FreeMonSpritesGfx();
++                SetVBlankCallback(NULL);
+                 FREE_AND_SET_NULL(sTradeAnim);
+             }
+             SetMainCallback2(CB2_ReturnToField);
+@@ -4390,6 +4805,7 @@ static bool8 DoTradeAnim_Wireless(void)
+                 Free(GetBgTilemapBuffer(1));
+                 Free(GetBgTilemapBuffer(0));
+                 FreeMonSpritesGfx();
++                SetVBlankCallback(NULL);
+                 FREE_AND_SET_NULL(sTradeAnim);
+             }
+             SetMainCallback2(CB2_ReturnToField);
+@@ -4413,6 +4829,9 @@ static void CB2_TryLinkTradeEvolution(void)
+         break;
+     case 4:
+         gCB2_AfterEvolution = CB2_SaveAndEndTrade;
++#if TRADE_DEBUG_LOG
++        TDBG("TRY_EVOLUTION selected=%u", (unsigned)gSelectedTradeMonPositions[TRADE_PLAYER]);
++#endif
+         evoTarget = GetEvolutionTargetSpecies(&gPlayerParty[gSelectedTradeMonPositions[TRADE_PLAYER]], EVO_MODE_TRADE, ITEM_NONE);
+         if (evoTarget != SPECIES_NONE)
+             TradeEvolutionScene(&gPlayerParty[gSelectedTradeMonPositions[TRADE_PLAYER]], evoTarget, sTradeAnim->monSpriteIds[TRADE_PARTNER], gSelectedTradeMonPositions[TRADE_PLAYER]);
+@@ -4437,6 +4856,12 @@ static void HandleLinkDataReceive(void)
+     recvStatus = GetBlockReceivedStatus();
+     if (recvStatus & (1 << 0))
+     {
++#if TRADE_DEBUG_LOG
++        TDBG("FIN RX[0] %s(%04X) arg=%u",
++             TradeDebugCmdName(gBlockRecvBuffer[0][0]),
++             (unsigned)gBlockRecvBuffer[0][0],
++             (unsigned)gBlockRecvBuffer[0][1]);
++#endif
+         if (gBlockRecvBuffer[0][0] == LINKCMD_CONFIRM_FINISH_TRADE)
+             SetMainCallback2(CB2_TryLinkTradeEvolution);
+ 
+@@ -4447,11 +4872,23 @@ static void HandleLinkDataReceive(void)
+     }
+     if (recvStatus & (1 << 1))
+     {
++#if TRADE_DEBUG_LOG
++        TDBG("FIN RX[1] %s(%04X) arg=%u",
++             TradeDebugCmdName(gBlockRecvBuffer[1][0]),
++             (unsigned)gBlockRecvBuffer[1][0],
++             (unsigned)gBlockRecvBuffer[1][1]);
++#endif
+         if (gBlockRecvBuffer[1][0] == LINKCMD_READY_FINISH_TRADE)
+             sTradeAnim->partnerFinishStatus = STATUS_READY;
+ 
+         ResetBlockReceivedFlag(1);
+     }
++#if TRADE_DEBUG_LOG
++    if (recvStatus != 0)
++        TDBG("FIN state player=%u partner=%u",
++             (unsigned)sTradeAnim->playerFinishStatus,
++             (unsigned)sTradeAnim->partnerFinishStatus);
++#endif
+ }
+ 
+ static void SpriteCB_BouncingPokeball(struct Sprite *sprite)
+@@ -4661,6 +5098,9 @@ static void CB2_WaitTradeComplete(void)
+             && sTradeAnim->playerFinishStatus == STATUS_READY
+             && sTradeAnim->partnerFinishStatus == STATUS_READY)
+         {
++#if TRADE_DEBUG_LOG
++            TDBG("FIN SEND CONFIRM_FINISH_TRADE");
++#endif
+             sTradeAnim->linkData[0] = LINKCMD_CONFIRM_FINISH_TRADE;
+             SendBlock(BitmaskAllOtherLinkPlayers(), sTradeAnim->linkData, sizeof(sTradeAnim->linkData));
+             sTradeAnim->playerFinishStatus = STATUS_CANCEL;
+@@ -4675,6 +5115,21 @@ static void CB2_WaitTradeComplete(void)
+ 
+ static void CB2_SaveAndEndTrade(void)
+ {
++#if TRADE_DEBUG_LOG
++    {
++        static u32 sLastSaveState = 0xFFFFFFFF;
++
++        if (gMain.state != sLastSaveState)
++        {
++            TDBG("SAVE state=%u timer=%u rcv=%d flags=%02X",
++                 (unsigned)gMain.state,
++                 (unsigned)sTradeAnim->timer,
++                 (int)gReceivedRemoteLinkPlayers,
++                 (unsigned)GetBlockReceivedStatus());
++            sLastSaveState = gMain.state;
++        }
++    }
++#endif
+     switch (gMain.state)
+     {
+     case 0:
+@@ -4831,7 +5286,15 @@ static void CB2_FreeTradeAnim(void)
+         Free(GetBgTilemapBuffer(1));
+         Free(GetBgTilemapBuffer(0));
+         FreeMonSpritesGfx();
++        /* VBlankCB_TradeAnim dereferences sTradeAnim. Without an evolution
++         * scene in between, that callback is still installed here, so stop it
++         * before freeing the animation. Otherwise a VBlank interrupt between
++         * the free and the next scene's callback setup crashes the port. */
++        SetVBlankCallback(NULL);
+         FREE_AND_SET_NULL(sTradeAnim);
++#if TRADE_DEBUG_LOG
++        TDBG("RETURN_TO_MENU rcv=%d flags=%02X", (int)gReceivedRemoteLinkPlayers, (unsigned)GetBlockReceivedStatus());
++#endif
+         if (gWirelessCommType)
+             DestroyWirelessStatusIndicatorSprite();
+         SetMainCallback2(gMain.savedCallback);
+diff --git a/src/window.c b/src/window.c
+index 644048fad7a1cb9eea28cd8cd45151ab5b479dea..672adb58dbf5241b145fb1cb8e4a39cbd6e1de22 100644
+--- a/src/window.c
++++ b/src/window.c
+@@ -449,7 +449,14 @@ void CopyToWindowPixelBuffer(u8 windowId, const void *src, u16 size, u16 tileOff
+ // Sets all pixels within the window to the fillValue color.
+ void FillWindowPixelBuffer(u8 windowId, u8 fillValue)
+ {
+-    int fillSize = gWindows[windowId].window.width * gWindows[windowId].window.height;
++    int fillSize;
++
++    // A script-triggered save (e.g. entering the Cable Club) may reach this
++    // before the start-menu window exists; guard against an invalid id.
++    if (windowId >= WINDOWS_MAX || gWindows[windowId].tileData == NULL)
++        return;
++
++    fillSize = gWindows[windowId].window.width * gWindows[windowId].window.height;
+     CpuFastFill8(fillValue, gWindows[windowId].tileData, 32 * fillSize);
+ }
+ 

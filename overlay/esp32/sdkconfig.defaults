@@ -1,0 +1,27 @@
+# Reference ESP32-S3 memory configuration (16 MB flash, 8 MB octal PSRAM).
+# Change these to match your module; the game's rodata is ~9.3 MB, so the
+# firmware needs a large flash/PSRAM layout.
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_FREERTOS_HZ=1000
+# Keep rodata flash-mapped instead of copying it into PSRAM at boot.
+# CONFIG_SPIRAM_RODATA is not set
+CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y
+CONFIG_SPIRAM_SPEED_80M=y
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+# The software GBA renderer's hot path is larger than the default 16 KiB
+# instruction cache and reads VRAM/PSRAM heavily. Give it a 32 KiB I-cache
+# and 64 KiB D-cache.
+CONFIG_ESP32S3_INSTRUCTION_CACHE_32KB=y
+CONFIG_ESP32S3_DATA_CACHE_64KB=y
+# Game/renderer code was being built at -Og (CONFIG_COMPILER_OPTIMIZATION_DEBUG).
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+# Long filenames for asset/sound files on mounted filesystems.
+CONFIG_FATFS_LFN_HEAP=y
+# Console: UART0 by default, mirrored to the USB Serial/JTAG console. Change
+# this if your board exposes a different console port.
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_ESP_CONSOLE_SECONDARY_USB_SERIAL_JTAG=y

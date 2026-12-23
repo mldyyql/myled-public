@@ -1,0 +1,12 @@
+[
+  {
+    "src": "graphics/fonts/chinese.png",
+    "ext": ".latfont",
+    "file": "graphics/fonts/chinese.latfont"
+  },
+  {
+    "src": "strings",
+    "ext": ".bin",
+    "file": "assets/strings.bin"
+  }
+]

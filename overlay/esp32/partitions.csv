@@ -1,0 +1,8 @@
+# Name,   Type, SubType, Offset,  Size,     Flags
+phy_init, data, phy,     0x39000, 0x1000,
+factory,  app,  factory, 0x40000, 0xC00000,
+# The 128 KiB FLASH_BASE save blob is stored in NVS. Updating it needs room
+# for a second copy (copy-on-write); the old 192 KiB NVS partition could write
+# the first save but not replace it. Keep NVS after the (now 12 MiB) app.
+nvs,      data, nvs,     0xC40000,0x100000,
+storage,  data, fat,     0xD40000,0x2C0000,

@@ -1,0 +1,20 @@
+*.c text eol=lf
+*.h text eol=lf
+*.inc text eol=lf
+*.s text eol=lf
+*.S text eol=lf
+*.py text eol=lf
+*.tsv text eol=lf
+*.json text eol=lf
+*.patch text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.mk text eol=lf
+Makefile text eol=lf
+Makefile_pc text eol=lf
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bin binary
+*.png binary
+*.jpg binary
+*.jpeg binary
